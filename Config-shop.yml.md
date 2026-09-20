@@ -12,7 +12,7 @@ Sell prices are not set here — they come from `worth.yml`.
 Comment at the top of the shipped file:
 
 ```text
-UltimateDonutSMP2 Shop Configuration
+UltimateDonutSMP V2 Shop Configuration
 /shop is modern DonutSMP Quick Buy with full Auction House integration.
 ```
 

@@ -1,4 +1,4 @@
-# UltimateDonutSMP2
+# UltimateDonutSMP V2
 
 One plugin for a DonutSMP-style survival network: money and shards, shops and auctions, homes
 and RTP, duels / FFA / ranked PvP, crates, spawners, and staff tools — one database, one

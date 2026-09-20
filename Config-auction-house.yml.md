@@ -14,7 +14,7 @@ economy. Listing limits are also permission-tiered through
 Comment at the top of the shipped file:
 
 ```text
-UltimateDonutSMP2 - Auction House Configuration
+UltimateDonutSMP V2 - Auction House Configuration
 ```
 
 | | |

@@ -12,7 +12,7 @@ the server names in your proxy configuration exactly.
 Comment at the top of the shipped file:
 
 ```text
-UltimateDonutSMP2 - Cross-Server Network System Configuration
+UltimateDonutSMP V2 - Cross-Server Network System Configuration
 ```
 
 | | |

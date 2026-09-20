@@ -48,7 +48,7 @@ there is no player context. See [Placeholders & Integrations](Placeholders-and-I
 
 ## Another plugin cannot see money balances
 
-Install Vault. UltimateDonutSMP2 **registers** a Vault economy provider; it does not consume one.
+Install Vault. UltimateDonutSMP V2 **registers** a Vault economy provider; it does not consume one.
 Without Vault, other plugins have nothing to talk to. The internal `/balance` and `/pay` commands
 still work.
 

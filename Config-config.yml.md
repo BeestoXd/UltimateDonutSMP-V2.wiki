@@ -1647,7 +1647,7 @@ TABLIST:
 
 ```yaml
 MOTD:
-  - '&e&lUltimateDonutSMP2'
+  - '&e&lUltimateDonutSMP V2'
   - '&7%online%&8/&7%max_players% &7online'
 ```
 
@@ -1668,7 +1668,7 @@ SERVER-LIST:
   # the number of players on the server and %max_players% the slot count, the same two tokens the
   # tablist header takes. Maintenance mode keeps its own text while it is on, set in network.yml
   MOTD:
-  - '&e&lUltimateDonutSMP2'
+  - '&e&lUltimateDonutSMP V2'
   - '&7%online%&8/&7%max_players% &7online'
 ```
 

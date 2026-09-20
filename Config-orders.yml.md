@@ -13,7 +13,7 @@ Redis.
 Comment at the top of the shipped file:
 
 ```text
-UltimateDonutSMP2 - Player Item Orders Configuration
+UltimateDonutSMP V2 - Player Item Orders Configuration
 ```
 
 | | |

@@ -17,7 +17,7 @@ every online player.
 Comment at the top of the shipped file:
 
 ```text
-UltimateDonutSMP2 - Scoreboard Configuration
+UltimateDonutSMP V2 - Scoreboard Configuration
 ```
 
 | | |

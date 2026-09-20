@@ -16,7 +16,7 @@ Reload later with `/uds reload`. [config.yml](Config-config.yml) ·
 | **Minecraft** | `26.1.2` – `26.2` | Checked in `onEnable()`. Outside this range the plugin disables itself. |
 | **Server** | Paper, Purpur, Pufferfish, Spigot, Folia | Folia uses the plugin's own scheduler abstraction; everything else uses Bukkit's. |
 | **Java** | Java 21+ | The plugin is compiled with `--release 21`. Use the JDK your Paper or Folia build requires. `/ultimatedonutsmp2 setup` reports the running Java version. |
-| **Required plugins** | ProtocolLib, PlaceholderAPI | Both are hard dependencies. Missing either one disables UltimateDonutSMP2. |
+| **Required plugins** | ProtocolLib, PlaceholderAPI | Both are hard dependencies. Missing either one disables UltimateDonutSMP V2. |
 | **Optional plugins** | Vault, LuckPerms, SkinsRestorer, Apollo, Floodgate, Geyser, Simple Voice Chat, WorldEdit or FAWE | See [Placeholders & Integrations](Placeholders-and-Integrations). |
 
 Install ProtocolLib and PlaceholderAPI in `plugins/` **before** the first boot. The plugin does not

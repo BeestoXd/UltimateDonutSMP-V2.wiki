@@ -93,8 +93,10 @@ place when a player is banned. See [offenses.yml](Config-offenses.yml).
 
 ## Amethyst Tools
 
-Timed premium tools sold from the Shard Shop or given with `/amethysttool give <player> <type>
-[duration]`. `AmethystToolsTask` removes the item when `DURATION` runs out.
+Timed premium tools sold from the Shard Shop, given with `/amethysttool` (Dialog API: pick
+type, online or last-online player, then `1h`/`5d`/custom), or `/amethysttool give <player>
+<type> [duration]`. Offline grants are queued in `amethyst-pending.yml` and delivered on join
+with the same `{type}` `{time}` chat. `AmethystToolsTask` removes the item when `DURATION` runs out.
 
 | Type | What it does |
 | :--- | :--- |
