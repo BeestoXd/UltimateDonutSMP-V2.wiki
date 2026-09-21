@@ -9,6 +9,10 @@ Shard shop entries can do more than give an item: `COMMAND` runs a console comma
 `amethyst-tools.yml`, and the quantity keys control how many a player may buy in one go.
 Sell prices are not set here — they come from `worth.yml`.
 
+A managed spawner is a `SHARD-MENU` entry whose `COMMAND` is
+`spawner give {player} <type> {amount}`. The full list of shipped types and a paste-ready
+block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
+
 Comment at the top of the shipped file:
 
 ```text

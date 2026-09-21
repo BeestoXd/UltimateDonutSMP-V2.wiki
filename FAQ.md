@@ -9,6 +9,7 @@ Jump: [won't start](#the-plugin-disabled-itself-on-startup) ·
 [data reset](#balances-homes-or-keys-reset-after-a-restart) ·
 [portals](#portal-does-nothing--cuboid-binds-do-not-pay-shards) ·
 [spawners](#managed-spawners-drop-as-pig-spawners) ·
+[shard shop spawners](#adding-spawners-to-the-shard-shop) ·
 [crystals](#end-crystals-place-at-vanilla-speed) ·
 [messages.yml](#editing-messagesyml-does-nothing) ·
 [billford](#billford-and-billfordyml) ·
@@ -117,6 +118,18 @@ explicitly.
 
 Creative mode is exempt from the Silk Touch check; a Creative break removes the spawner instead of
 returning the item.
+
+---
+
+## Adding spawners to the Shard Shop
+
+`/shardshop` does not sell spawners until you add them. Each one is an entry under `SHARD-MENU` in
+[shop.yml](Config-shop.yml), and `COMMAND` has to be `spawner give {player} <type> {amount}` with
+`GIVE-ITEM: false`. `<type>` is the key under `TYPES` in [spawners.yml](Config-spawners.yml). The
+shipped keys, free slots, and a paste-ready block for all nine types are in
+[Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
+
+Reload with `/shop reload`. A new type in `spawners.yml` also needs `/spawner reload`.
 
 ---
 
