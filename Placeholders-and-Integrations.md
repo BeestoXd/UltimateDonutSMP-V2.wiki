@@ -283,8 +283,8 @@ Without either of these the plugin logs an error during `onEnable()` and disable
 | **LuckPerms** | Tab list refresh on permission changes, a staff-mode context, and `%luckperms_*%` in chat | Prefixes resolve empty and the tab list does not refresh on rank changes |
 | **SkinsRestorer** | Skins for disguises, fake players and tab list heads | Falls back to Mojang profile lookups |
 | **Apollo (Lunar Client)** | Rich presence and the teammate overlay for Lunar users | Logged as unavailable and skipped |
-| **Floodgate** | Native Bedrock forms for Orders and Homes | Bedrock players get the Java chest GUIs |
-| **Geyser** | More accurate ping for Bedrock players | Falls back to the Spigot ping value |
+| **Floodgate** | Native Bedrock forms for Orders and Homes | Bedrock players get the Java chest GUIs. They still cannot render Java Dialog API screens — see [Dialog API & older clients](Dialog-API-and-Older-Clients). |
+| **Geyser** | More accurate ping for Bedrock players | Falls back to the Spigot ping value. Bedrock clients do not implement Java dialogs. |
 | **Simple Voice Chat** | Gates the microphone behind the consent menu and enables voice mutes | The consent menu still records an answer but has nothing to gate |
 | **WorldEdit or FAWE** | Pastes the arena schematic on a scheduled ranked-arena reset | The reset does not happen |
 | **Multiverse-Core** | Load-order only | No behavioural difference |
