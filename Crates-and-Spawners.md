@@ -87,6 +87,11 @@ Selling one from `/shardshop` is a `SHARD-MENU` entry in [shop.yml](Config-shop.
 `TYPES` key (`pig`, `iron_golem`, and the rest). The shipped types, free slots, and a paste-ready
 block are in [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
 
+Breaking a managed spawner puts it in your inventory. Without crouching, that is one spawner.
+Crouching takes a stack of up to 64, and anything past that stays on the block.
+`SETTINGS.DROP_ON_BREAK_IF_INVENTORY_FULL` (default `true` in [spawners.yml](Config-spawners.yml))
+drops only what does not fit.
+
 `SETTINGS.REQUIRE_SILK_TOUCH` defaults to `true`. `ultimatedonutsmp2.spawner.bypass` (default
 `false`) waives it; operators are not exempt. Creative breaks delete the spawner instead of
 returning the item.
