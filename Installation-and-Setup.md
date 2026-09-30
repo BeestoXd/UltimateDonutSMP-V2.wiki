@@ -35,6 +35,16 @@ Paper's Dialog API. It does not switch per player. Require 1.21.6+ and block old
 versions on Velocity, BungeeCord, or ViaVersion. Full detail:
 [Dialog API & older clients](Dialog-API-and-Older-Clients).
 
+### Bedrock (Geyser / Floodgate)
+
+Bedrock clients do not implement Java dialogs. Geyser does not change that — dialog-first commands
+(`/menu`, `/ah`, `/pay`, and similar) stay **Java-only**.
+
+If Bedrock players should use **Quick Buy pinning**, **Orders** text prompts, or **Homes** forms,
+install **Floodgate** on the backend and pair it with Geyser. `/shop` still opens a chest grid
+without Floodgate; pinning then uses the chest catalogue instead of Bedrock forms. See
+[Dialog API & older clients — Bedrock](Dialog-API-and-Older-Clients#bedrock-players-geyser--floodgate).
+
 ---
 
 ## Install

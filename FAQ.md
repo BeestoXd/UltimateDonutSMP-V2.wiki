@@ -4,6 +4,7 @@ Reload is `/ultimatedonutsmp2 reload` (`/uds reload`, `/udsmp reload`).
 
 Jump: [won't start](#the-plugin-disabled-itself-on-startup) ·
 [old clients](#menus-are-broken-on-1215-or-older) ·
+[Bedrock / Geyser](#shop-or-menus-do-not-work-on-bedrock-geyser) ·
 [placeholders](#economy_money-shows-as-raw-text) ·
 [Vault](#another-plugin-cannot-see-money-balances) ·
 [data reset](#balances-homes-or-keys-reset-after-a-restart) ·
@@ -41,6 +42,28 @@ gets dialogs. There is no per-client switch to chest GUIs.
 
 **Block Java clients below 1.21.6** on the proxy or ViaVersion. Do not allow 1.21.5-and-older
 players onto a live network. Full write-up: [Dialog API & older clients](Dialog-API-and-Older-Clients).
+
+---
+
+## Shop or menus do not work on Bedrock (Geyser)
+
+That is expected for anything that uses Mojang's **Java Dialog API**. Bedrock clients — including
+everyone joining through **Geyser** — do not render those screens. `/menu`, `/ah`, `/pay`,
+`/settings`, `/homes` (dialog path), and most other DonutSMP-style menus are **Java Edition only**.
+
+**`/shop` (Quick Buy)** is different: the main grid is a **chest menu**, which Geyser can display.
+To **pin a new item** from Bedrock without opening the Java Choose Item dialog:
+
+1. Install **Floodgate** on the backend (not Geyser alone) and link it to Geyser.
+2. Leave `QUICK-BUY.BEDROCK.ENABLED: true` in `shop.yml` (default).
+
+Floodgate players get a paged Bedrock form with search. Without Floodgate, the same action uses a
+chest catalogue instead. Some Quick Buy actions (for example **Search** on the main grid on Paper
+with Dialog API enabled) still open a Java dialog — use the Floodgate catalogue search when pinning
+items, or play on Java 1.21.6+ for the full UI.
+
+This cannot be "fixed" into full Bedrock parity while the network relies on Dialog API for Java.
+Full tables and operator steps: [Dialog API & older clients — Bedrock](Dialog-API-and-Older-Clients#bedrock-players-geyser--floodgate).
 
 ---
 
