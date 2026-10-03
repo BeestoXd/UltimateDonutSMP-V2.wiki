@@ -110,6 +110,47 @@ price you wrote and a sharpness sword costs more than the plain sword. With `USE
 a matching listing cheaper than that total sets the unit price instead. A more expensive listing is
 ignored. Quick Buy still does not purchase the listing. The seller keeps it.
 
+#### How to add enchants to fixed items
+
+`QUICK-BUY.PRICING.FIXED-ITEMS` is keyed by **material only**. You set one positive price per
+Bukkit material (`STICK`, `DIAMOND_SWORD`, or a quoted namespaced id such as `"minecraft:stick"`).
+There is no separate YAML key per enchant combination — enchant levels are not listed under
+`FIXED-ITEMS`.
+
+When a player pins an enchantable item in `/shop`, the Choose Item flow can open **Choose
+Enchantments** (the same picker layout as buying an item with enchants). Which enchant levels appear
+there comes from [enchantments.yml](Config-enchantments.yml). The pin stores the material, stack
+size, and the enchant map the player confirmed.
+
+Quick Buy then prices that pin like this:
+
+| Piece | Where it is set | What it does |
+| :--- | :--- | :--- |
+| Base unit price | `FIXED-ITEMS.<MATERIAL>` in [shop.yml](Config-shop.yml) | Always charged for that material when the key exists and the value is greater than zero. |
+| Per-enchant surcharge | [worth.yml](Config-worth.yml) under `TYPE.BOOK` | Each enchant on the pinned item adds the worth of `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` (for example `ENCHANTED_BOOK:SHARPNESS:5`). Plain items add nothing here. |
+| Auction House cap | `QUICK-BUY.PRICING.USE-AUCTION-HOUSE` | With `true`, a listing that matches the **same material and the same required enchant levels** and is priced at or below `base + surcharges` sets the unit price instead. A more expensive listing is ignored. Quick Buy still does not buy the listing. |
+
+**Unit price** = base (from `FIXED-ITEMS`) + sum of enchant surcharges (from `worth.yml`). The slot
+lore and purchase total multiply that unit price by the pinned amount.
+
+Example: `DIAMOND_SWORD: 100.0` under `FIXED-ITEMS`, and `ENCHANTED_BOOK:SHARPNESS:5` is `1500.0` in
+`worth.yml`. A pin of one sword with Sharpness V costs **1600** per purchase click. A pin of 64
+stacks costs **102400** total. A plain sword with no enchants stays at **100** per item.
+
+To change how much enchants cost on fixed items, edit the matching `ENCHANTED_BOOK:…` lines in
+`worth.yml`, not `shop.yml`. After either file changes, run `/ultimatedonutsmp2 reload` (or restart).
+
+Paste this under `QUICK-BUY.PRICING` in `shop.yml` (uncomment and adjust numbers):
+
+```yaml
+    FIXED-ITEMS:
+      STICK: 1.0
+      DIAMOND_SWORD: 100.0
+```
+
+Enchanted books use **stored** enchantments for matching, pricing, and delivery — the same rules as
+the Auction House when a listing must match required enchants.
+
 Everything left off that list follows this order, unless `QUICK-BUY.PRICING.UNLISTED` is
 `AUCTION-ONLY`. The default is `WORTH`.
 
@@ -146,6 +187,194 @@ in it is paid for in shards (`CURRENCY: SHARD`). Each entry sets its own `SLOT`,
 (`GIVE-ITEM`), run a console command (`COMMAND`), or grant a timed amethyst tool through
 `AMETHYST-TOOL` and `AMETHYST-DURATION` — the bundled shard pickaxes and axes use the last of those,
 which is why their lore mentions a self-destruct timer.
+
+#### Adding spawners to the Shard Shop
+
+A button in `/shardshop` is only a menu icon. Putting `MATERIAL: SPAWNER` on it hands the player a
+vanilla spawner block, which this plugin does not track, stack or fill with drops. A managed spawner
+has to be created by the spawner system. The shop does that when `COMMAND` is exactly this shape:
+
+```text
+spawner give {player} <type> {amount}
+```
+
+`{username}` works in place of `{player}`. A leading `/` is accepted. `<type>` is the key under
+`TYPES` in [spawners.yml](Config-spawners.yml), in any case. `{amount}` is the quantity the player
+just bought, so it has to stay as the placeholder.
+
+These have to be true at the same time, or the purchase refunds the shards and the console logs
+`failed to deliver shop reward`:
+
+| Piece | Where | What to set |
+| :--- | :--- | :--- |
+| Spawner system on | [spawners.yml](Config-spawners.yml) `SETTINGS.ENABLED` | `true` (the default). `FEATURES.SPAWNERS` in `config.yml` is on when that key is absent. |
+| A real type | `TYPES` in `spawners.yml` | The section key, not `ENTITY_TYPE`. `PIGLIN` is the key; its entity is `ZOMBIFIED_PIGLIN`. |
+| A shop entry | Directly under `SHARD-MENU` in [shop.yml](Config-shop.yml) | Its own key, for example `PIG-SPAWNER-ITEM`. An entry with no `MATERIAL` is ignored. `ENABLED: false` hides one. |
+| The command | `COMMAND` | The five-word line above. Anything else is dispatched as a normal console command. |
+| No vanilla item | `GIVE-ITEM: false` | A matching command already gives the managed spawner and skips the icon. `GIVE-ITEM: true` with any other command also gives a plain spawner block. |
+| A shard price | `PRICE-PER-UNIT` | Cost of one spawner. The menu `CURRENCY: SHARD` already applies, so the entry can omit `CURRENCY`. |
+| A free slot | `SLOT` | Shipped items occupy `0`–`20`. Balance is `49`, Ranks is `50`, and those two are drawn on top of an item you put there. Open slots in the 54-slot chest are `21`–`48` and `51`–`53`. |
+| How many per click | `MIN-QUANTITY`, `MAX-QUANTITY`, `DEFAULT-QUANTITY` | `{amount}` follows this. `HIDE-QUANTITY-BUTTONS: false` shows the amount buttons. |
+| Button text | `DISPLAY-NAME`, `LORE` | Menu text only. The item in the inventory uses `DISPLAY_NAME` from `spawners.yml`. Write the shard price into the lore; the menu does not add it. |
+
+The item the player receives is a spawner named from that type (`&ePig Spawner` and the rest) with
+the line `Place to create or stack this spawner.` Placing it creates or stacks a managed spawner.
+
+Quick Buy will not sell these. `QUICK-BUY.CHOOSE-ITEM.BLACKLIST` includes `SPAWNER`, and that menu
+prices vanilla items from the Auction House and `worth.yml`.
+
+Shipped types, in menu order:
+
+| `TYPES` key | `DISPLAY_NAME` |
+| :--- | :--- |
+| `PIG` | `&ePig Spawner` |
+| `COW` | `&eCow Spawner` |
+| `ZOMBIE` | `&eZombie Spawner` |
+| `SPIDER` | `&eSpider Spawner` |
+| `SKELETON` | `&eSkeleton Spawner` |
+| `CREEPER` | `&eCreeper Spawner` |
+| `PIGLIN` | `&ePiglin Spawner` |
+| `BLAZE` | `&eBlaze Spawner` |
+| `IRON_GOLEM` | `&eIron Golem Spawner` |
+
+Paste the block below inside `SHARD-MENU`, at the same indent as `BOW-ITEM`. The prices are
+examples; change `PRICE-PER-UNIT` and the matching lore line, then save.
+
+```yaml
+  PIG-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&ePig Spawner"
+    SLOT: 21
+    PRICE-PER-UNIT: 500
+    LORE:
+      - "&#A303F9500 Shards"
+    COMMAND: "spawner give {player} pig {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  COW-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&eCow Spawner"
+    SLOT: 22
+    PRICE-PER-UNIT: 500
+    LORE:
+      - "&#A303F9500 Shards"
+    COMMAND: "spawner give {player} cow {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  ZOMBIE-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&eZombie Spawner"
+    SLOT: 23
+    PRICE-PER-UNIT: 400
+    LORE:
+      - "&#A303F9400 Shards"
+    COMMAND: "spawner give {player} zombie {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  SPIDER-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&eSpider Spawner"
+    SLOT: 24
+    PRICE-PER-UNIT: 400
+    LORE:
+      - "&#A303F9400 Shards"
+    COMMAND: "spawner give {player} spider {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  SKELETON-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&eSkeleton Spawner"
+    SLOT: 25
+    PRICE-PER-UNIT: 450
+    LORE:
+      - "&#A303F9450 Shards"
+    COMMAND: "spawner give {player} skeleton {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  CREEPER-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&eCreeper Spawner"
+    SLOT: 26
+    PRICE-PER-UNIT: 600
+    LORE:
+      - "&#A303F9600 Shards"
+    COMMAND: "spawner give {player} creeper {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  PIGLIN-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&ePiglin Spawner"
+    SLOT: 27
+    PRICE-PER-UNIT: 750
+    LORE:
+      - "&#A303F9750 Shards"
+    COMMAND: "spawner give {player} piglin {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  BLAZE-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&eBlaze Spawner"
+    SLOT: 28
+    PRICE-PER-UNIT: 800
+    LORE:
+      - "&#A303F9800 Shards"
+    COMMAND: "spawner give {player} blaze {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+
+  IRON-GOLEM-SPAWNER-ITEM:
+    MATERIAL: SPAWNER
+    DISPLAY-NAME: "&eIron Golem Spawner"
+    SLOT: 29
+    PRICE-PER-UNIT: 1200
+    LORE:
+      - "&#A303F91.2K Shards"
+    COMMAND: "spawner give {player} iron_golem {amount}"
+    GIVE-ITEM: false
+    MIN-QUANTITY: 1
+    MAX-QUANTITY: 64
+    DEFAULT-QUANTITY: 1
+    HIDE-QUANTITY-BUTTONS: false
+```
+
+A type you added yourself uses the same entry. Create the `TYPES` section in `spawners.yml`, run
+`/spawner reload`, then point `COMMAND` at that key, for example
+`spawner give {player} my_type {amount}`.
+
+`/shop reload` (`ultimatedonutsmp2.admin.shop`) reloads `shop.yml`. `/spawner reload`
+(`ultimatedonutsmp2.admin.spawner`) reloads `spawners.yml`. Entries you add under `SHARD-MENU` stay
+on disk across plugin updates: config merging leaves `shop.yml` alone except `SHOP-GUI`.
 
 ---
 
@@ -258,9 +487,7 @@ It is configured in [orders.yml](Config-orders.yml).
 | `/orders collect` | Collect items delivered to your orders |
 | `/orders reload` | Reload order settings (`ultimatedonutsmp2.admin.orders`) |
 
-`/orders collect` opens a chest. Drop page puts the item claims on the page you are looking at on the block you are standing on. Drop all does that for every pending claim in the menu, including claims on later pages. The items stay on that block; they are not thrown out in the direction you are looking. Money refunds in that batch still go to your balance. On Bedrock, Drop Item Claims drops the whole queue the same way.
-
-Your Orders, then Edit Order, has a Drop button beside Collect. It drops every item still waiting on that one order onto the same block. Collect still puts them in your inventory. On Bedrock the order form has Drop This Order next to Collect This Order.
+`/orders collect` opens a chest. Drop page throws the item claims on the page you are looking at onto the ground at your feet. Drop all does that for every pending claim in the menu, including claims on later pages. Money refunds in that batch still go to your balance. On Bedrock, Drop Item Claims already drops the whole queue.
 
 `SETTINGS` covers `ORDER_DURATION_HOURS`, `MAX_ACTIVE_ORDERS_DEFAULT`,
 `MAX_ACTIVE_ORDERS_BY_PERMISSION` and `MAX_QUANTITY_PER_ORDER`. `PRICING` bounds what a buyer may
