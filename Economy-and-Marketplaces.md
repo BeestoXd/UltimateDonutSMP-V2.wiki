@@ -118,17 +118,18 @@ A normal `FIXED-ITEMS` key is one Bukkit material (`STICK`, `DIAMOND_SWORD`, or 
 id such as `"minecraft:stick"`). Enchant levels on a sword or tool are not their own keys. The
 material price is the plain item, and `worth.yml` adds the enchant on top.
 
-An enchanted book is the exception. Write the same key `worth.yml` uses, with the price after the
-last colon:
+`ENCHANTED_BOOK` is the exception. One price covers every enchant and every level, including a book
+with two enchants. `worth.yml` is not added.
 
 ```yaml
     FIXED-ITEMS:
-      ENCHANTED_BOOK:SHARPNESS:3: 23332
+      ENCHANTED_BOOK: 23332
 ```
 
-That pin sells at 23332 each. The `worth.yml` price for Sharpness III is not added. Sharpness V does
-not use the Sharpness III line, and a book with two stored enchants does not match a one-enchant
-line. `minecraft:enchanted_book:sharpness:3` is the same entry. A cheaper auction listing still
+Sharpness, Protection, or both on one book cost 23332 each. A line that names one enchant and level
+overrides just that book, written the same way `worth.yml` does (`ENCHANTED_BOOK:SHARPNESS:3: 5000`).
+Anything that line does not match stays on the plain `ENCHANTED_BOOK` price.
+`minecraft:enchanted_book:sharpness:3` is the same specific entry. A cheaper auction listing still
 replaces the price. If the number is below what that player would earn selling the book, Quick Buy
 charges the sell payout instead.
 
@@ -145,17 +146,18 @@ Quick Buy then prices that pin like this:
 | Per-enchant surcharge | [worth.yml](Config-worth.yml) under `TYPE.BOOK` | Each enchant on a sword or tool adds the worth of `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` (for example `ENCHANTED_BOOK:SHARPNESS:5`). Plain items add nothing here. An enchanted book with its own `FIXED-ITEMS` key does not get this surcharge. |
 | Auction House cap | `QUICK-BUY.PRICING.USE-AUCTION-HOUSE` | With `true`, a listing that matches the **same material and the same required enchant levels** and is priced at or below `base + surcharges` sets the unit price instead. A more expensive listing is ignored. Quick Buy still does not buy the listing. |
 
-**Unit price** for a material = base (from `FIXED-ITEMS`) + sum of enchant surcharges (from `worth.yml`).
-An `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` key is the whole unit price for that one book. The slot lore
-and purchase total multiply that unit price by the pinned amount.
+**Unit price** for a sword or tool = base (from `FIXED-ITEMS`) + sum of enchant surcharges (from `worth.yml`).
+A plain `ENCHANTED_BOOK` price is the whole unit price for every enchanted book. An
+`ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` key overrides just that book. The slot lore and purchase total
+multiply that unit price by the pinned amount.
 
 Example: `DIAMOND_SWORD: 100.0` under `FIXED-ITEMS`, and `ENCHANTED_BOOK:SHARPNESS:5` is `1500.0` in
 `worth.yml`. A pin of one sword with Sharpness V costs **1600** per purchase click. A pin of 64
 stacks costs **102400** total. A plain sword with no enchants stays at **100** per item.
 
 To change how much enchants cost on a fixed sword or tool, edit the matching `ENCHANTED_BOOK:…` lines in
-`worth.yml`. To set the price of one enchanted book, put that same key under `FIXED-ITEMS` in `shop.yml`.
-After either file changes, run `/shop reload` (or restart).
+`worth.yml`. To charge one price for every enchanted book, set `ENCHANTED_BOOK` under `FIXED-ITEMS` in
+`shop.yml`. After either file changes, run `/shop reload` (or restart).
 
 Paste this under `QUICK-BUY.PRICING` in `shop.yml` (uncomment and adjust numbers):
 
@@ -163,7 +165,7 @@ Paste this under `QUICK-BUY.PRICING` in `shop.yml` (uncomment and adjust numbers
     FIXED-ITEMS:
       STICK: 1.0
       DIAMOND_SWORD: 100.0
-      ENCHANTED_BOOK:SHARPNESS:3: 23332
+      ENCHANTED_BOOK: 23332
 ```
 
 Enchanted books use **stored** enchantments for matching, pricing, and delivery — the same rules as
