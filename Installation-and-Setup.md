@@ -13,7 +13,7 @@ Reload later with `/uds reload`. [config.yml](Config-config.yml) ·
 
 | Requirement | Supported | Notes |
 | :--- | :--- | :--- |
-| **Minecraft** | `26.1.2` – `26.2` | Checked in `onEnable()`. Outside this range the plugin disables itself. |
+| **Minecraft** | `26.1.2` – `26.4` | Checked in `onEnable()`. Outside this range the plugin disables itself. |
 | **Java client** | **1.21.6 or newer** | 1.21.5 and older cannot render Dialog API menus. Block them on the proxy or ViaVersion. See [Dialog API & older clients](Dialog-API-and-Older-Clients). |
 | **Server** | Paper, Purpur, Pufferfish, Spigot, Folia | Folia uses the plugin's own scheduler abstraction; everything else uses Bukkit's. |
 | **Java** | Java 21+ | The plugin is compiled with `--release 21`. Use the JDK your Paper or Folia build requires. `/ultimatedonutsmp2 setup` reports the running Java version. |
@@ -53,7 +53,7 @@ without Floodgate; pinning then uses the chest catalogue instead of Bedrock form
    ```bash
    mvn clean package
    ```
-   The shaded artifact is `target/UltimateDonutSmp2-1.0.jar`.
+   The shaded artifact is `target/UltimateDonutSmp2-1.1.jar`.
 2. Copy it into the server's `plugins/` folder, next to ProtocolLib and PlaceholderAPI.
 3. Start the server. On first boot the plugin writes `plugins/UltimateDonutSmp2/` and extracts every
    bundled YAML file plus `languages/`.
@@ -118,8 +118,10 @@ DATABASE:
 **SQLite** is the default. The file lands at `plugins/UltimateDonutSmp2/data/data.db`, not at the
 plugin root. Copy that path — not `database.db` — if you are moving a server.
 
-**MySQL** is the right choice when several servers must share balances, homes, punishments,
-auctions and orders. `CREATE-DATABASE: true` issues `CREATE DATABASE IF NOT EXISTS` on connect.
+**MySQL** (or MariaDB) is the one to use when several servers share one database.
+`CREATE-DATABASE: true` issues `CREATE DATABASE IF NOT EXISTS` on connect. Pointing servers at
+the same database is not enough on its own; see [Sharing balances across
+servers](#sharing-balances-across-servers) below.
 
 **MongoDB** keeps a local cache file so short outages do not take the server down. Set
 `SYNC-ON-AUTOSAVE` if you want the cache flushed on every autosave rather than only on shutdown.
@@ -155,6 +157,25 @@ NETWORK:
 `LOCAL_SERVER_ID` must match the name the proxy uses for this backend. Redis carries staff chat,
 helpop, reports, maintenance state, cross-server duels and order sync. Player transfers use
 BungeeCord plugin messaging, so the names must also match the proxy configuration.
+
+### Sharing balances across servers
+
+To let players keep one balance on every server, point all of them at the same MySQL database
+and the same Redis, give each its own `LOCAL_SERVER_ID`, and turn on cross-server mode in
+`database.yml`:
+
+```yaml
+CROSS-SERVER:
+  ENABLED: true
+```
+
+Each server then saves balance changes instead of overwriting the total, tells the others when a
+balance moves, and holds a player's join for a moment until the server they came from has saved
+them. Run `/ultimatedonutsmp2 setup` to check that it came up. If the database is SQLite or
+MongoDB, or Redis is unreachable, the console says why and the server keeps running on its own.
+
+Balances, shards and the rest of the player row are covered. Homes, warps, teams, bounties and the
+auction house are not shared safely yet. Details are on [database.yml](Config-database.yml#section-cross-server).
 
 ---
 
