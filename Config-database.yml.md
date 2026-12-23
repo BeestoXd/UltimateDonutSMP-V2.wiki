@@ -185,13 +185,30 @@ new value straight away. Behind a proxy a player reaches the new server before t
 saved them, so the new server saves only their balance until the old one reports its save (or
 `HANDOFF-WAIT-MS` runs out), then reads their data again. Switching servers is not delayed.
 
-With `SQLITE` or `MONGODB`, or without a working Redis, cross-server mode refuses to start. The
-console says why, and the server keeps running on its own as before. `/ultimatedonutsmp2 setup`
-shows the current state on its `cross-server` line.
+With `SQLITE` or `MONGODB`, or with `REDIS.ENABLED: false`, cross-server mode refuses to start.
+The console says why, and the server keeps running on its own as before. If Redis is enabled but
+doesn't answer, the server tries again every 10 seconds and turns cross-server mode on once it
+does; in the meantime it already saves balances as changes, so it can't overwrite the others.
+`/ultimatedonutsmp2 setup` shows the current state on its `cross-server` line.
 
 Money, shards and the rest of the player row, the auction house, teams, bounties, crate keys,
 follows and ignore lists are shared. A listing bought on one server disappears from the others
 straight away, and a seller playing elsewhere still gets their payout and the sale message.
+`/pay` and `/shardpay` find players on every server; the recipient's own payment settings apply.
+
+`/msg` and `/r` reach players on every server as well, and a conversation carries on after either
+side switches. The receiving server checks that player's ignore list and message settings.
+
+`/tpa` and `/tpahere` work between servers too. Once accepted, the player who travels gets the usual
+countdown, goes through the proxy and lands where the other player is standing at that moment.
+
+Team chat reaches members on every server, and so do team invites, join notices and kicks.
+
+Staff can use `/kick`, `/freeze`, `/report` and `/findplayer` on a player who is on another server; the
+exempt permissions count there as well. `/friends` and `/alts` show who is online anywhere on the
+network. A proxy set up to catch kicked players, like Velocity's
+`failover-on-unexpected-server-disconnect`, moves them to its fallback server instead of
+disconnecting them.
 Bounties and crate keys are added and taken inside the database, so two servers raising the same
 bounty both count and a bounty is only ever paid once.
 
@@ -203,13 +220,17 @@ Punishments reach players wherever they are. A ban or blacklist issued on one se
 player from the server they're playing on, and a warn, mute or voice mute shows them its message
 there.
 
+A freeze holds on every server, and staff can lift it from any of them. `/hide` aliases follow the
+player the same way. Staff mode belongs to the server it was turned on in: each one stores that
+server's inventory and gives it back there.
+
 Homes, warps and team homes are shared too, and each one remembers the server it was set on.
 Using one from another server runs the usual countdown, sends the player to that server through
 the proxy, and teleports them when they arrive. Warp names are shared across the network, so
 two servers cannot each have their own warp with the same name.
 
-Spawners, crates, cuboids and portals belong to the server they were placed on, and each server
-loads only its own. Cuboid and portal names must be unique across the network: a name another
+Spawners, crates, cuboids, portals, duel arenas and FFA arenas belong to the server they were made
+on, and each server loads only its own. Cuboid, portal and arena names must be unique across the network: a name another
 server already uses is refused, with a console warning. Two servers also cannot bind crates, or
 place managed spawners, at the same world name and coordinates.
 
@@ -219,8 +240,7 @@ those rows and logs how many. Until then the other servers leave those spawners,
 and portals alone and say so in the console, and old homes and warps act as if they were on
 whichever server the player is using.
 
-Not shared yet: team invites, and the chat line announcing a new bounty, only reach players on
-the server they came from. A server wipe still clears network-wide tables such as the auction
+Not shared yet: the chat line announcing a new bounty only reaches players on the server it came from. A server wipe still clears network-wide tables such as the auction
 house and orders for every server, so run one only when the whole network is being wiped.
 
 ### Options

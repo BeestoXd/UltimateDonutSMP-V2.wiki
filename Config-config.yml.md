@@ -34,7 +34,7 @@ overwriting it, and drops a copy of the previous version into `config-backups/<t
 | [`PORTAL-SYSTEM`](#section-portal-system) | section | 5 keys |
 | [`SETTINGS`](#section-settings) | section | 20 keys |
 | [`FEATURES_SETTINGS`](#section-features-settings) | section | 1 keys |
-| [`CHAT`](#section-chat) | section | 11 keys |
+| [`CHAT`](#section-chat) | section | 12 keys |
 | [`SERVER-NOTIFICATIONS`](#section-server-notifications) | section | 5 keys |
 | [`AFK-SYSTEM`](#section-afk-system) | section | 5 keys |
 | [`PREVENT-ITEM-DROP`](#section-prevent-item-drop) | section | 4 keys |
@@ -357,6 +357,7 @@ FEATURES_SETTINGS:
 | `CHAT.FORMAT-ENABLED` | `boolean` | `true`, `false` | `true` | On/off for format enabled. |
 | `CHAT.FORMAT` | `string` | Any text | `&f%prefix%%player%&7: &f%message%` | How the value is printed. Placeholders are listed on the feature page. |
 | `CHAT.GLOBAL-CHAT-MUTED` | `boolean` | `true`, `false` | `false` | On/off for global chat muted. |
+| `CHAT.MUTE-BLOCKS-PRIVATE-MESSAGES` | `boolean` | `true`, `false` | `true` | Stops muted players from writing to others with `/msg` and `/r`, not only in public chat. |
 | `CHAT.GLOBAL-CHAT-DELAY-ENABLED` | `boolean` | `true`, `false` | `false` | On/off for global chat delay enabled. |
 | `CHAT.GLOBAL-CHAT-DELAY` | `integer` | Any integer | `3` | Global chat delay. |
 | `CHAT.MAX-DELAY-SECONDS` | `integer` | Any integer | `30` | Max delay seconds. Seconds. |
@@ -398,6 +399,15 @@ HOVER-TEXT:
 ```
 
 </details>
+
+### `CHAT.NETWORK-CHAT`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CHAT.NETWORK-CHAT.ENABLED` | `boolean` | `true`, `false` | `false` | Shows public chat from the other servers of the network, as long as it is on there too. Needs cross-server mode in `database.yml`, and `CHAT.FORMAT-ENABLED`. Mutes and the filter work where a line is typed; players who ignore the sender or turned public chat off don't see it. |
+| `CHAT.NETWORK-CHAT.PREFIX` | `string` | Any text | `&8[&7%server%&8] ` | Put in front of a line from another server. `%server%` is its `DISPLAY` name in `network.yml`. |
 
 ### `CHAT.LOGGING`
 
@@ -549,8 +559,19 @@ CHAT:
     - '&7click to view stats'
     # The text or value for Suggest Command. Available options: Any valid string text
     SUGGEST-COMMAND: '/msg <player> '
+  # Shows public chat from the other servers of the network, as long as it is on there too. Needs
+  # cross-server mode in database.yml, and FORMAT-ENABLED above. Mutes and the filter work where a line is
+  # typed; players who ignore the sender or turned public chat off don't see it.
+  NETWORK-CHAT:
+    # Available options: true, false
+    ENABLED: false
+    # Put in front of a line from another server. %server% is its DISPLAY name in network.yml
+    PREFIX: '&8[&7%server%&8] '
   # Determines whether Global Chat Muted is enabled or disabled. Available options: true, false
   GLOBAL-CHAT-MUTED: false
+  # Stops muted players from writing to others with /msg and /r, not only in public chat.
+  # /helpop still works, so they can ask staff about the mute. Available options: true, false
+  MUTE-BLOCKS-PRIVATE-MESSAGES: true
   # Determines whether Global Chat Delay Enabled is enabled or disabled. Available options: true, false
   GLOBAL-CHAT-DELAY-ENABLED: false
   # The numerical value for Global Chat Delay. Available options: Any valid integer
@@ -1411,8 +1432,8 @@ COMMANDS:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `KEY-ALL.RANDOM.KEYS.common` | `integer` | Any integer | `60` | Common. |
-| `KEY-ALL.RANDOM.KEYS.rare` | `integer` | Any integer | `30` | Rare. |
-| `KEY-ALL.RANDOM.KEYS.epic` | `integer` | Any integer | `10` | Epic. |
+| `KEY-ALL.RANDOM.KEYS.prime` | `integer` | Any integer | `30` | Prime. |
+| `KEY-ALL.RANDOM.KEYS.crimson` | `integer` | Any integer | `10` | Crimson. |
 
 ### `KEY-ALL.ONE-KEY-ONLY`
 
@@ -1464,10 +1485,10 @@ KEY-ALL:
     KEYS:
       # The numerical value for Common. Available options: Any valid integer
       common: 60
-      # The numerical value for Rare. Available options: Any valid integer
-      rare: 30
-      # The numerical value for Epic. Available options: Any valid integer
-      epic: 10
+      # The numerical value for Prime. Available options: Any valid integer
+      prime: 30
+      # The numerical value for Crimson. Available options: Any valid integer
+      crimson: 10
   # Configuration section for One Key Only.
   ONE-KEY-ONLY:
     # The text or value for Key. Available options: Any valid string text

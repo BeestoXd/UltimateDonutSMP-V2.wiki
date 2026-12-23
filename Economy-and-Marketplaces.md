@@ -80,14 +80,9 @@ you want players trading shards between themselves.
 
 ### Bedrock and Geyser
 
-Dialog-based economy UIs (`/pay`, `/ah` browser, `/worth` pickers, and most hub menus) are
-**Java Edition only**. Bedrock cannot render them through Geyser.
-
-**`/shop` (Quick Buy)** is partly chest-based: the pinned grid works on Bedrock. Pinning a new
-item uses the Java Choose Item dialog unless **Floodgate** is installed — then Bedrock players get
-the paged form under `QUICK-BUY.BEDROCK` in `shop.yml`. Geyser without Floodgate falls back to the
-chest catalogue. Operator checklist and feature table:
-[Dialog API & older clients — Bedrock](Dialog-API-and-Older-Clients#bedrock-players-geyser--floodgate).
+Everything on this page works on Bedrock. Pinning an item in `/shop`, orders, searches and prices are Bedrock
+forms when Floodgate is on the server. Without it they are chests and questions in chat. See
+[Bedrock players](Bedrock-Players).
 
 ### `/shop` — Quick Buy
 
@@ -472,9 +467,13 @@ price source Quick Buy reads from, so its health directly affects what `/shop` c
 
 `/ah neth boot prot 4` is that search without the word `search`. Each word has to show up inside the item name, so `neth` matches netherite and `boot` matches boots. An enchant abbreviation followed by a number, such as `prot 4` or `prot iv`, keeps items with that enchant at that level or higher. `/ah search` uses the same rules.
 
-Your Items has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players type it in chat (`30k`, `1.5M`, or a plain number). `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
+Your Items has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players get a form with a price field (`30k`, `1.5M`, or a plain number), and closing it puts the item back. Without Floodgate on the server they type the price in chat, where `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
 
-Search on the auction browser, Your Items, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players type the item name in chat. `cancel` returns them to the menu they already had open.
+Search on the auction browser, Your Items, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players get a form with a search field, or type the item name in chat when the server has no Floodgate. In chat, `cancel` returns them to the menu they already had open.
+
+The search button names the search that is on. A right-click removes it on Java. Menus on Bedrock have no right-click, so a search for nothing removes it there, or `clear` in chat.
+
+A shulker box can be looked into before buying: right-click the listing on Java, or click the box in the confirm menu on either edition.
 
 The `ultimatedonutsmp2.auctionhouse.*` nodes gate individual actions and default to `true`; the
 `donutauction.*` family mirrors them as legacy aliases.
@@ -518,7 +517,9 @@ It is configured in [orders.yml](Config-orders.yml).
 | `/orders collect` | Collect items delivered to your orders |
 | `/orders reload` | Reload order settings (`ultimatedonutsmp2.admin.orders`) |
 
-`/orders collect` opens a chest. Drop page throws the item claims on the page you are looking at onto the ground at your feet. Drop all does that for every pending claim in the menu, including claims on later pages. Money refunds in that batch still go to your balance. On Bedrock, Drop Item Claims already drops the whole queue.
+`/orders collect` opens a chest. Drop page puts the item claims on the page you are looking at on the block you are standing on. Drop all does that for every pending claim in the menu, including claims on later pages. The items stay on that block; they are not thrown out in the direction you are looking. Money refunds in that batch still go to your balance. On Bedrock, Drop Item Claims drops the whole queue the same way.
+
+Your Orders, then Edit Order, has a Drop button beside Collect. It drops every item still waiting on that one order onto the same block. Collect still puts them in your inventory. On Bedrock the order form has Drop This Order next to Collect This Order.
 
 `SETTINGS` covers `ORDER_DURATION_HOURS`, `MAX_ACTIVE_ORDERS_DEFAULT`,
 `MAX_ACTIVE_ORDERS_BY_PERMISSION` and `MAX_QUANTITY_PER_ORDER`. `PRICING` bounds what a buyer may
@@ -535,7 +536,7 @@ plugin uses for item categorisation. `CATEGORY_FILTERS` in `orders.yml` is only 
 `filter.yml` produces nothing usable, and a single hardcoded `BLOCKS` category is the last resort. If
 you want to change what the category buttons show, edit `filter.yml`.
 
-Bedrock players with Floodgate and `BEDROCK.ENABLED` get native forms for browsing, creating, and editing orders. Java players get the chest menus. Bedrock players without Floodgate get those chests too. On that chest, quantity, price, and the item search are a sign for Java and a chat line for Bedrock. `64` and `30k` fill in the draft, and `cancel` leaves the draft where it was. A search is that same chat line: an item or a category, and `cancel` goes back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so those prompts never use the sign. `SEARCH_SIGN`, `AMOUNT_SIGN`, and `PRICE_SIGN` are only the Java sign text.
+Bedrock players with Floodgate and `BEDROCK.ENABLED` get native forms for browsing, creating, and editing orders. Amounts and prices take the same shorthand as everywhere else (`1k`, `1.5M`). When something is wrong, the form comes back with the reason and with what was typed. Java players get the chest menus. Bedrock players without Floodgate get those chests too. On that chest, quantity, price, and the item search are a sign for Java. Bedrock gets a form with a text field, or a question in chat when the server has no Floodgate. `64` and `30k` fill in the draft. Closing the form, or `cancel` in chat, leaves the draft where it was. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so those prompts never use the sign. `SEARCH_SIGN`, `AMOUNT_SIGN`, and `PRICE_SIGN` are only the Java sign text.
 
 `NETWORK.ENABLED` with `NETWORK.REDIS_CHANNEL` publishes order events to other servers, which requires
 Redis to be enabled in [database.yml](Config-database.yml). `BOTS` works the same way as the auction
@@ -549,20 +550,6 @@ player selects an enchantable material for a new order, the picker appears so th
 enchantments and levels they want delivered, and then the normal order menu follows. The file's `gui`
 section sets the title, row count and the slots for the item, cancel, confirm and page buttons, and
 each per-material section maps an enchantment and level to a slot and page.
-
----
-
-## Billford
-
-`/billford` is declared in `plugin.yml` and holds the permission
-`ultimatedonutsmp2.command.billford`, but **the feature does not exist in this build**. No Java class
-registers or handles it, there is no `billford.yml` anywhere in the plugin, and nothing reads a
-Billford config key. What remains is dead weight from a removed or planned feature: an unused
-`BILLFORD_REWARD` enum constant, orphaned `BILLFORD` sound keys in `sounds.yml`, and stale
-`MENUS.BILLFORD-MENU` and `MESSAGES.BILLFORD` strings in the language files. Running the command does
-nothing, and any older documentation describing rotating Billford NPC trades is describing a feature
-that is not present. Either remove the command from `plugin.yml` or leave it as a no-op; there is
-nothing to configure.
 
 ---
 

@@ -19,6 +19,10 @@ versions on the proxy. Full write-up: [Dialog API & older clients](Dialog-API-an
 `PAUSE-SCREEN` is written out as a datapack during `onLoad()`, before worlds load, so
 changes there need a full server restart rather than a reload.
 
+The pause screen offers its buttons at any time, so every button follows the rules of the command it
+stands for. A player who is frozen, in a duel, in FFA or in combat gets the same message as for
+`/homes` or `/pay`, and commands that another plugin blocks stay blocked here too.
+
 Comment at the top of the shipped file:
 
 ```text
@@ -58,9 +62,10 @@ COLUMNS controls how many buttons sit side by side.
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
 | [`SCREENS`](#section-screens) | section | 10 keys |
+| [`OTHER-SERVER`](#section-other-server) | string | ` &7(%server%)` |
 | [`DONUT_SMP_DIALOG`](#section-donut-smp-dialog) | section | 8 keys |
 | [`SETTINGS_DIALOG`](#section-settings-dialog) | section | 15 keys |
-| [`PAY_DIALOG`](#section-pay-dialog) | section | 10 keys |
+| [`PAY_DIALOG`](#section-pay-dialog) | section | 11 keys |
 | [`ADD_PAY_PLAYER_DIALOG`](#section-add-pay-player-dialog) | section | 7 keys |
 | [`PAY_AMOUNTS_DIALOG`](#section-pay-amounts-dialog) | section | 8 keys |
 | [`PAY_CUSTOM_DIALOG`](#section-pay-custom-dialog) | section | 7 keys |
@@ -76,7 +81,7 @@ COLUMNS controls how many buttons sit side by side.
 | [`STATS_SEARCH_DIALOG`](#section-stats-search-dialog) | section | 15 keys |
 | [`ADD_STATS_PLAYER_DIALOG`](#section-add-stats-player-dialog) | section | 7 keys |
 | [`PLAYER_STATS_DIALOG`](#section-player-stats-dialog) | section | 9 keys |
-| [`TELEPORT_DIALOG`](#section-teleport-dialog) | section | 10 keys |
+| [`TELEPORT_DIALOG`](#section-teleport-dialog) | section | 11 keys |
 | [`ADD_TELEPORT_PLAYER_DIALOG`](#section-add-teleport-player-dialog) | section | 5 keys |
 | [`TELEPORT_CONFIRM_DIALOG`](#section-teleport-confirm-dialog) | section | 7 keys |
 | [`TELEPORT_REQUEST_DIALOG`](#section-teleport-request-dialog) | section | 5 keys |
@@ -180,6 +185,27 @@ SCREENS:
   TELEPORT: true
   RTP-QUEUE: true
   AMETHYST: true
+```
+
+</details>
+
+---
+
+## Section: `OTHER-SERVER`
+
+Added to the name of a home or a player that is on another server of the network. `%server%` is that server's `DISPLAY` name in `network.yml`.
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `OTHER-SERVER` | `string` | Any text | ` &7(%server%)` | Added to the name of a home or a player that is on another server of the network. |
+
+<details>
+<summary>Default <code>OTHER-SERVER</code> block as shipped</summary>
+
+```yaml
+# Added to the name of a home or a player that is on another server of the network.
+# %server% is that server's DISPLAY name in network.yml.
+OTHER-SERVER: " &7(%server%)"
 ```
 
 </details>
@@ -431,6 +457,7 @@ SETTINGS_DIALOG:
 | `PAY_DIALOG.TITLE` | `string` | Any text | `Pay` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `PAY_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Pay` | External title. |
 | `PAY_DIALOG.DESCRIPTION` | `string` | Any text | `&7Click a player to pay` | Description. |
+| `PAY_DIALOG.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
 | `PAY_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
 | `PAY_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
 | `PAY_DIALOG.ADD-BUTTON-LABEL` | `string` | Any text | `&7+ Add Player to List` | Add button label. |
@@ -447,6 +474,9 @@ PAY_DIALOG:
   TITLE: "Pay"
   EXTERNAL-TITLE: "Pay"
   DESCRIPTION: "&7Click a player to pay"
+  # How many players the list offers: those picked before, then followed ones, then everybody online,
+  # on this server first and then on the others of the network.
+  LIST-SIZE: 24
   COLUMNS: 2
   BUTTON-WIDTH: 150
   ADD-BUTTON-LABEL: "&7+ Add Player to List"
@@ -1009,7 +1039,7 @@ HOME_MANAGE_DIALOG:
 | `CHANGE_HOME_ICON_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `96` | BUTTON-WIDTH sizes the three controls above the results; the results themselves are wider so the longest item names still fit on one line. |
 | `CHANGE_HOME_ICON_DIALOG.RESULT-WIDTH` | `integer` | Any integer | `128` | Result width. |
 | `CHANGE_HOME_ICON_DIALOG.COLUMNS` | `integer` | Any integer | `4` | Columns. |
-| `CHANGE_HOME_ICON_DIALOG.MAX-RESULTS` | `integer` | Any integer | `2000` | Icon results shown per search. The default lists every item and lets the client scroll. |
+| `CHANGE_HOME_ICON_DIALOG.MAX-RESULTS` | `integer` | Any integer | `2000` | Icon results shown per search. The default lists every item and lets the client scroll. Bedrock players get 50 at most, because a longer list freezes their client. |
 
 <details>
 <summary>Default <code>CHANGE_HOME_ICON_DIALOG</code> block as shipped</summary>
@@ -1028,6 +1058,7 @@ CHANGE_HOME_ICON_DIALOG:
   RESULT-WIDTH: 128
   COLUMNS: 4
   # Icon results shown per search. The default lists every item and lets the client scroll.
+  # Bedrock players get 50 at most, because a longer list freezes their client.
   MAX-RESULTS: 2000
 ```
 
@@ -1330,6 +1361,7 @@ PLAYER_STATS_DIALOG:
 | `TELEPORT_DIALOG.TITLE` | `string` | Any text | `Teleport` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `TELEPORT_DIALOG.EXTERNAL-TITLE` | `string` | Any text | `Teleport` | External title. |
 | `TELEPORT_DIALOG.DESCRIPTION` | `string` | Any text | `Click a player to teleport` | Description. |
+| `TELEPORT_DIALOG.LIST-SIZE` | `integer` | Any integer | `24` | How many players the list offers: those picked before, then followed ones, then everybody online, on this server first and then on the others of the network. |
 | `TELEPORT_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
 | `TELEPORT_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `100` | Button width. |
 | `TELEPORT_DIALOG.ADD-BUTTON-LABEL` | `string` | Any text | `&7+ Add Player to List` | Add button label. |
@@ -1346,6 +1378,9 @@ TELEPORT_DIALOG:
   TITLE: "Teleport"
   EXTERNAL-TITLE: "Teleport"
   DESCRIPTION: "Click a player to teleport"
+  # How many players the list offers: those picked before, then followed ones, then everybody online,
+  # on this server first and then on the others of the network.
+  LIST-SIZE: 24
   COLUMNS: 2
   BUTTON-WIDTH: 100
   ADD-BUTTON-LABEL: "&7+ Add Player to List"
