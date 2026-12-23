@@ -100,8 +100,8 @@ not installed the same slot opens the chest catalogue (45 items a page). Picking
 armor, or a book there opens another chest: each enchant is one click, the level goes up, and the
 click past the max clears it. Skip pins the plain item. Confirm goes on to the amount. Floodgate
 players get Choose Enchantments on the form, and tapping an enchant there cycles the level the same
-way. Search from that chest, and Search on the Quick Buy grid, asks in chat instead
-of opening a sign or a Java dialog.
+way. Search is a form as well. Without Floodgate, Search from that chest and on the Quick Buy grid
+asks in chat instead of opening a sign or a Java dialog.
 
 Most quick buy prices are still not typed into `shop.yml`. `QUICK-BUY.PRICING` decides where each
 one comes from.
@@ -122,6 +122,8 @@ material price is the plain item, and `worth.yml` adds the enchant on top.
 with two enchants. `worth.yml` is not added.
 
 ```yaml
+QUICK-BUY:
+  PRICING:
     FIXED-ITEMS:
       ENCHANTED_BOOK: 23332
 ```
@@ -144,7 +146,7 @@ Quick Buy then prices that pin like this:
 | :--- | :--- | :--- |
 | Base unit price | `FIXED-ITEMS.<MATERIAL>` in [shop.yml](Config-shop.yml) | Always charged for that material when the key exists and the value is greater than zero. |
 | Per-enchant surcharge | [worth.yml](Config-worth.yml) under `TYPE.BOOK` | Each enchant on a sword or tool adds the worth of `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>` (for example `ENCHANTED_BOOK:SHARPNESS:5`). Plain items add nothing here. An enchanted book with its own `FIXED-ITEMS` key does not get this surcharge. |
-| Auction House cap | `QUICK-BUY.PRICING.USE-AUCTION-HOUSE` | With `true`, a listing that matches the **same material and the same required enchant levels** and is priced at or below `base + surcharges` sets the unit price instead. A more expensive listing is ignored. Quick Buy still does not buy the listing. |
+| Auction House cap | `QUICK-BUY.PRICING.USE-AUCTION-HOUSE` | With `true`, a listing of the **same material with at least the pinned enchant levels** that is cheaper than `base + surcharges` sets the unit price instead. A more expensive listing is ignored. Quick Buy still does not buy the listing. |
 
 **Unit price** for a sword or tool = base (from `FIXED-ITEMS`) + sum of enchant surcharges (from `worth.yml`).
 A plain `ENCHANTED_BOOK` price is the whole unit price for every enchanted book. An
@@ -152,12 +154,12 @@ A plain `ENCHANTED_BOOK` price is the whole unit price for every enchanted book.
 multiply that unit price by the pinned amount.
 
 Example: `DIAMOND_SWORD: 100.0` under `FIXED-ITEMS`, and `ENCHANTED_BOOK:SHARPNESS:5` is `1500.0` in
-`worth.yml`. A pin of one sword with Sharpness V costs **1600** per purchase click. A pin of 64
-stacks costs **102400** total. A plain sword with no enchants stays at **100** per item.
+`worth.yml`. A pin of one sword with Sharpness V costs **1600** per purchase click. A plain sword with
+no enchants stays at **100**.
 
 To change how much enchants cost on a fixed sword or tool, edit the matching `ENCHANTED_BOOK:…` lines in
 `worth.yml`. To charge one price for every enchanted book, set `ENCHANTED_BOOK` under `FIXED-ITEMS` in
-`shop.yml`. After either file changes, run `/shop reload` (or restart).
+`shop.yml`. `/shop reload` picks up changes in `shop.yml`, `/worth reload` the ones in `worth.yml`.
 
 Paste this under `QUICK-BUY.PRICING` in `shop.yml` (uncomment and adjust numbers):
 
@@ -396,7 +398,7 @@ A type you added yourself uses the same entry. Create the `TYPES` section in `sp
 
 `/shop reload` (`ultimatedonutsmp2.admin.shop`) reloads `shop.yml`. `/spawner reload`
 (`ultimatedonutsmp2.admin.spawner`) reloads `spawners.yml`. Entries you add under `SHARD-MENU` stay
-on disk across plugin updates: config merging leaves `shop.yml` alone except `SHOP-GUI`.
+on disk across plugin updates: config merging leaves that section alone.
 
 ---
 

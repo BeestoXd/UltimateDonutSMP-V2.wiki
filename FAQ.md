@@ -274,8 +274,8 @@ The tab list is also in `config.yml` under `TABLIST`, not in `scoreboard.yml`.
 
 ## LuckPerms prefix on the nametag above the head
 
-UltimateDonutSMP draws rank text in **three different places**, and LuckPerms does not wire itself
-into all of them automatically.
+UltimateDonutSMP V2 puts text next to a player's name in **three places**, and LuckPerms does not wire
+itself into all of them automatically.
 
 | Where players see text | What controls it | LuckPerms `prefix` meta? |
 | :--- | :--- | :--- |
@@ -297,14 +297,14 @@ Media** badge (and related tab-list pieces) in `TABLIST.NAME-FORMAT` — see
 replace a LuckPerms `prefix`.
 
 Grant `rank.media` (or `media`) when you want the pink media icon before the name **on the tab
-list**, not when you want `[Admin]` from LuckPerms. Donut+ `+` / `++` badges use
-`ultimatedonutsmp2.donutplus` / `donutplusplus`, not LuckPerms either.
+list**, not when you want `[Admin]` from LuckPerms. Donut+ `+` / `++` / `+++` badges use
+`ultimatedonutsmp2.donutplus` / `donutplusplus` / `donutplusplusplus`, not a LuckPerms prefix either.
 
 ### Making LuckPerms prefixes show on the **tab list**
 
 1. Set the prefix in LuckPerms (group meta), for example:
    ` /lp group vip meta setprefix 100 "&6[VIP] &r" `
-2. Install **LuckPerms** and **PlaceholderAPI** (both required for normal operation).
+2. Install **LuckPerms** and **PlaceholderAPI**.
 3. In `config.yml`, keep or edit:
 
 ```yaml
