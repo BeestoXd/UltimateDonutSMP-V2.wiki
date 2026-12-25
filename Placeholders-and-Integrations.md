@@ -122,15 +122,16 @@ settings display outside the bundled menu. Matching ignores case and hyphens. Mo
 `ON` or `OFF`; the ones dealing with who may contact a player return `OFF`, `Anyone` or
 `Friends/Followed` instead.
 
-There are 47 settings. Chat and messaging: `publicchat`, `privatemessages`, `servermessages`,
+There are 48 settings. Chat and messaging: `publicchat`, `privatemessages`, `servermessages`,
 `hotbarmessages`, `deathmessages`, `advancementmessages`, `joinleavemessages`. Alerts:
 `payalerts`, `tpaalerts`, `bountyalerts`, `auctionalerts`, `orderalerts`, `followalerts`,
 `serversounds`. Combat and visuals: `fastcrystals`, `totemparticles`, `explosionparticles`,
 `explosionsounds`, `combattimer`, `displaydonutplus`, `moneynametags`, `worthdisplay`,
 `nightvision`, `destroypearlondeath`. Teleport and payment: `tpaconfirm`, `tparequests`,
 `tpahere`, `tpauto`, `payments`, `payconfirm`, `privatetransactions`, `randomizedcoords`.
-Scoreboard: `scoreboard`, `showmoney`, `showshards`, `showkills`, `showdeaths`, `showplaytime`.
-Marketplace: `auctionquickbuy`, `auctionquicksell`, `sellshulkers`. World: `mobspawns`,
+Scoreboard: `scoreboard`, `showmoney`, `showshards`, `showkills`, `showdeaths`, `showplaytime`,
+`scoreboardstyle`.
+Marketplace: `auctionquickbuy`, `auctionquicksell`, `sellshulkers`, `shulkersaleprompts`. World: `mobspawns`,
 `phantomspawning`. Lunar: `lunarteammates`. Legacy inverted aliases: `disablemobspawn`,
 `disablephantom`.
 
@@ -151,7 +152,9 @@ Leaderboard data is reachable through two equivalent syntaxes:
 leaderboard is that long. Type matching is normalised, so `blocks_placed`, `blocksPlaced` and
 `BLOCKS_PLACED` are all accepted.
 
-*Supported Types*: `money`, `shards`, `kills`, `deaths`, `playtime`, `blocksPlaced`, `blocksBroken`, `mobsKilled`, `killStreak`, `highestKillStreak`, `moneySpent`, `moneyMade`, `bounties`.
+*Supported Types*: `money`, `shards`, `kills`, `deaths`, `playtime`, `blocksPlaced`, `blocksBroken`, `mobsKilled`, `killStreak`, `highestKillStreak`, `moneySpent`, `moneyMade`, `bounties`, `followers`.
+
+`followers` only lists players that somebody follows.
 
 **Outputs:**
 
@@ -172,7 +175,7 @@ To show the requesting player's own position rather than a fixed rank, use `econ
 %economyrank_<type>%
 ```
 
-It accepts the same thirteen types and returns a 1-based position, or `0` when the player is
+It accepts the same types and returns a 1-based position, or `0` when the player is
 unranked.
 
 ---
@@ -327,7 +330,7 @@ supply world flags or spawn points to this plugin.
 | BungeeCord plugin messaging | Server transfers and network status |
 | Discord webhooks | Punishment and staff notifications over plain HTTPS — no bot, no JDA |
 
-All of these are bundled inside the plugin jar. See [database.yml](Config-database.yml) for
+You don't install a driver for any of them. The server downloads what the plugin needs the first time it starts. See [database.yml](Config-database.yml) for
 storage and Redis settings, and [network.yml](Config-network.yml) for the server list and
 maintenance behaviour.
 

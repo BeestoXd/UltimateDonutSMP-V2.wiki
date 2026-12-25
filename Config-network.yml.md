@@ -9,6 +9,8 @@ plugin still runs, but staff chat, alerts and maintenance stay local to this ser
 Player transfers use BungeeCord plugin messaging, so the names configured here must match
 the server names in your proxy configuration exactly.
 
+The setup of a whole network, step by step: [Cross-server & proxy](Cross-Server-and-Proxy).
+
 Comment at the top of the shipped file:
 
 ```text
@@ -19,7 +21,7 @@ UltimateDonutSMP V2 - Cross-Server Network System Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/network.yml` |
 | **Commands** | `/servers`, `/staffchat`, `/helpop`, `/report`, `/maintenance` |
-| **Player-facing text** | Edit `CONFIG.NETWORK` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.NETWORK` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

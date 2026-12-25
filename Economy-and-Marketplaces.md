@@ -31,7 +31,7 @@ PlaceholderAPI expansions described in [Placeholders & Integrations](Placeholder
 | Command | Purpose |
 | :--- | :--- |
 | `/balance [player]` (`/bal`, `/money`) | Check a money balance |
-| `/pay <player> <amount>` | Transfer money to another player |
+| `/pay <player> <amount>` | Transfer money to another player. Without a name it lists the players you can pay |
 | `/addmoney <player> <amount>` | Add money (`ultimatedonutsmp2.admin.addmoney`) |
 | `/removemoney <player> <amount>` | Remove money (`ultimatedonutsmp2.admin.removemoney`) |
 | `/setmoney <player> <amount>` | Set a balance outright (`ultimatedonutsmp2.admin.setmoney`) |
@@ -39,6 +39,10 @@ PlaceholderAPI expansions described in [Placeholders & Integrations](Placeholder
 | `/leaderboard [type]` (`/baltop`, `/top`) | Open the leaderboard menus, including balance |
 
 New accounts start on `SETTINGS.STARTING-BALANCE` in `config.yml`.
+
+`SETTINGS.PAYMENT-TAX-PERCENT` is a tax on `/pay` that the sender pays on top. With 2, `/pay Steve 100`
+costs $102 and Steve gets $100. The confirm screen shows the tax. New servers
+start with 2, and a server from before the setting existed with 0. The money is gone, nobody receives it.
 
 ### Shards
 
@@ -51,10 +55,13 @@ Shards are configured under `SHARDS` in `config.yml` and have four sources:
   (`MIN-MOVEMENT-BLOCKS` within `RECENT-MOVEMENT-WINDOW`) and a `SKIPPED-WORLDS` list. The
   `SHARDS.INTERVAL-MINUTES`/`AMOUNT`/`COUNTDOWN-MESSAGE` keys above the regions are only a fallback for installs with no
   region defined at all.
-- **Shards Everywhere.** `SHARDS.SERVER-WIDE` pays shards anywhere on the server to players holding
-  `ultimatedonutsmp2.shards.everywhere`, which is `false` by default so it behaves as a rank perk.
-- **Player kills.** `SETTINGS.KILL-SHARD-REWARD` pays on a kill, with
-  `SETTINGS.KILL-SHARD-COOLDOWN-SECONDS` blocking repeat rewards against the same victim so two
+- **Shards Everywhere.** `SHARDS.SERVER-WIDE` pays shards anywhere on the server. On a new server that is
+  1 shard every 10 minutes for everybody online, also while they are AFK. `SKIP-AFK-PLAYERS`,
+  `RECENT-MOVEMENT-WINDOW` and `SKIPPED-WORLDS` narrow it down. To make it a rank perk, set
+  `REQUIRED-PERMISSION` to `ultimatedonutsmp2.shards.everywhere`.
+- **Player kills.** `SETTINGS.KILL-SHARD-REWARD` pays on a kill. It is 0 on a new server, which also
+  means that nothing is said about shards after a kill. With a reward,
+  `SETTINGS.KILL-SHARD-COOLDOWN-SECONDS` blocks repeat rewards against the same victim so two
   players cannot trade kills for shards.
 - **Crates.** A crate reward with a `SHARDS` grant type pays directly into the balance. See
   [Crates & Spawners](Crates-and-Spawners).
@@ -199,8 +206,9 @@ placeholders), the favourites toggle, and `SHOP-GUI.WEB-SERVER`, which controls 
 analytics HTTP server. `/shop reload` reloads `shop.yml`, `menus.yml` and `sounds.yml` and requires
 `ultimatedonutsmp2.admin.shop`.
 
-`/shop legacy` opens the older category-based shop menu, which reads a `CATEGORIES` section from
-`shop.yml`. That section is not shipped, so the legacy menu is empty until you add one.
+`/shop legacy` opens the shop with fixed prices, sorted by category: End, Nether, Gear, Food and the shard
+shop. Its pages and prices are under `CATEGORIES` and the sections named there in `shop.yml`. With
+`QUICK-BUY.ENABLED: false`, `/shop` itself opens this menu.
 
 ### `/shardshop` — the premium shop
 
@@ -405,12 +413,12 @@ on disk across plugin updates: config merging leaves that section alone.
 ## Selling and prices
 
 Sell prices come from [worth.yml](Config-worth.yml), never from `shop.yml`. Prices are grouped by
-category under `TYPE.<CATEGORY>.<MATERIAL>`, and `SETTINGS.WORTH-DEFAULT-VALUE` in `config.yml` covers
-anything unpriced.
+category under `PRICES.<CATEGORY>.<MATERIAL>`. An item without a price, or one listed in
+`UNSELLABLE-ITEMS`, can't be sold.
 
 | Command | Purpose |
 | :--- | :--- |
-| `/sell` | Open the sell container; items placed inside are sold when it closes |
+| `/sell` | Open the sell container. The button sells what is in it, and closing it hands everything back, or sells it too with `SELL-CHEST-MENU.SELL-ON-CLOSE` in `menus.yml` |
 | `/sellhand [amount]` | Sell the item in the main hand |
 | `/sellall` | Sell every sellable item in the inventory |
 | `/sellmulti [category]`, `/sellmultiplier [category]` | Open the sell multiplier menu |
@@ -430,9 +438,20 @@ system is off.
 
 `CONTAINER` in `worth.yml` decides how shulker boxes and other containers are priced:
 `INCLUDE-CONTAINER-BASE-PRICE` adds the container itself on top of its contents, and
-`ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. The
-`BROWSER` section controls the `/worth` menu — its title, size, page length, default sort and the
-`CATEGORY-SORT` order. `DISPLAY.FORMAT` and `PRICE-TAG` in `config.yml` control the worth line the
+`ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. What nobody
+buys stays in the box, and the box stays with it. `RETURN-EMPTY-CONTAINER` hands the box back as well
+when everything in it is sold. It is on for new servers, and a server that was updated sells the emptied
+box like before. All of this goes for bundles too.
+
+`/sell` and `/sellhand` ask before they sell what is in a shulker box. Players turn the question off with
+**Ask Before Selling Shulkers** in `/settings`. A server that was updated has it switched off. To use it
+there, set `PREFERENCES-MENU.BUTTONS.SHULKER_SALE_PROMPTS.ENABLED` and `DEFAULT` to `true` in
+[menus.yml](Config-menus.yml), and add a button with the action `ultimatedonutsmp2:toggle_shulkersaleprompts`
+to the settings in [dialog.yml](Config-dialog.yml) if you use dialogs.
+
+The `BROWSER` section controls the `/worth` menu — its title, size, page length, default sort and the
+`CATEGORY-SORT` order. `CONTROLS` places the buttons in its bottom row, where `FILTER` goes through the
+categories of [filter.yml](Config-filter.yml), and `SHORT-ENTRIES` shows only the price below an item. `DISPLAY.FORMAT` and `PRICE-TAG` in `config.yml` control the worth line the
 plugin draws on items.
 
 ### Farming meta rotation
@@ -469,9 +488,9 @@ price source Quick Buy reads from, so its health directly affects what `/shop` c
 
 `/ah neth boot prot 4` is that search without the word `search`. Each word has to show up inside the item name, so `neth` matches netherite and `boot` matches boots. An enchant abbreviation followed by a number, such as `prot 4` or `prot iv`, keeps items with that enchant at that level or higher. `/ah search` uses the same rules.
 
-Your Items has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players get a form with a price field (`30k`, `1.5M`, or a plain number), and closing it puts the item back. Without Floodgate on the server they type the price in chat, where `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
+My Listings has a sell hopper for listing without `/ah sell`. Java players type the price on a sign after the item is in the hopper. Bedrock players get a form with a price field (`30k`, `1.5M`, or a plain number), and closing it puts the item back. Without Floodgate on the server they type the price in chat, where `cancel` puts the item back. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so the price never goes through that sign.
 
-Search on the auction browser, Your Items, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players get a form with a search field, or type the item name in chat when the server has no Floodgate. In chat, `cancel` returns them to the menu they already had open.
+Search on the auction browser, My Listings, and the transactions list is a dialog for Java when the server can show one, and a sign otherwise. Bedrock players get a form with a search field, or type the item name in chat when the server has no Floodgate. In chat, `cancel` returns them to the menu they already had open.
 
 The search button names the search that is on. A right-click removes it on Java. Menus on Bedrock have no right-click, so a search for nothing removes it there, or `clear` in chat.
 
@@ -480,7 +499,8 @@ A shulker box can be looked into before buying: right-click the listing on Java,
 The `ultimatedonutsmp2.auctionhouse.*` nodes gate individual actions and default to `true`; the
 `donutauction.*` family mirrors them as legacy aliases.
 
-**Listing limits are permission-tiered.** `SETTINGS.MAX_ACTIVE_LISTINGS_DEFAULT` is the baseline, and
+**Listing limits are permission-tiered.** `SETTINGS.MAX_ACTIVE_LISTINGS_DEFAULT` is the baseline, 18 on a
+new server, and
 `SETTINGS.MAX_ACTIVE_LISTINGS_BY_PERMISSION` maps explicit permission nodes to totals. On top of that,
 any node of the form `ultimatedonutsmp2.auctionhouse.limit.<N>` grants `N` listings without needing a
 config entry, so `ultimatedonutsmp2.auctionhouse.limit.25` is enough to give a rank 25 slots. Each
@@ -488,10 +508,22 @@ value is a total rather than a bonus, the highest value the player holds wins, a
 the config means unlimited. A wildcard permission does not grant a limit — the node has to be set on
 the player or their group, otherwise `*` would silently hand everybody the largest tier.
 
+A listing can be sold before anybody sees it, to an order that pays more than its price. See
+[Orders that fill themselves](#orders-that-fill-themselves).
+
 The rest of the file covers `SETTINGS.LISTING_DURATION_HOURS` and `EXPIRE_CHECK_SECONDS`; `PRICING`
-with `MIN_PRICE`, `MAX_PRICE`, an upfront `LISTING_FEE` and a `TAX_PERCENT` cut of each sale;
+with `MIN_PRICE`, `MAX_PRICE`, an upfront `LISTING_FEE` and the tax on each sale;
 `RESTRICTIONS.BLOCKED_MATERIALS` and `RESTRICTIONS.BLOCKED_IF_HAS_LORE_CONTAINS` for keeping items off
 the market; `CLAIMS`; `SORTING` with the default and allowed sort orders; and the `GUI` layouts.
+`EXPIRING_SOON` and `OLDEST` can be added to `SORTING.ALLOWED`, new servers start without them.
+
+`GUI.BROWSE.SHORT_ENTRIES` in `auction-house.yml` and `GUI.MAIN.SHORT_ENTRIES` in `orders.yml` keep the two
+lists short: the item with its normal name, which every player sees in their own language, and the price.
+With `false` there is the seller, the time left and the rest, which is what a server that is updated keeps.
+
+**The tax** is `PRICING.TAX_PERCENT` of the price. `PRICING.TAX_PAID_BY` says who pays it. With `BUYER`, a
+listing for $100 costs $102 and the seller gets $100, and the browser shows the price with the tax. With
+`SELLER`, the buyer pays $100 and the seller gets $98. New servers use `BUYER`, older ones stay on `SELLER`.
 
 ### Bots
 
@@ -526,17 +558,38 @@ Your Orders, then Edit Order, has a Drop button beside Collect. It drops every i
 `SETTINGS` covers `ORDER_DURATION_HOURS`, `MAX_ACTIVE_ORDERS_DEFAULT`,
 `MAX_ACTIVE_ORDERS_BY_PERMISSION` and `MAX_QUANTITY_PER_ORDER`. `PRICING` bounds what a buyer may
 offer with `MIN_PRICE_EACH`, `MAX_PRICE_EACH` and `MAX_TOTAL_BUDGET`, plus an optional
-`ORDER_CREATION_FEE`. `DELIVERY.MODE` chooses between `DEPOSIT_GUI`, where the supplier drops items
+`ORDER_CREATION_FEE`. `TAX_PERCENT` is paid on top by the buyer when the order is created, and the part
+for items nobody delivered comes back with the rest of the money. `DELIVERY.MODE` chooses between `DEPOSIT_GUI`, where the supplier drops items
 into a deposit window, and `DIRECT`; `MAX_DELIVER_PER_CLICK` and `MAX_DELIVER_PER_TRANSACTION` cap a
-single delivery. `MATCHING.BLOCKED_MATERIALS` keeps materials off the board entirely. The Choose Item
+single delivery. The owner of an order gets a message when somebody delivers.
+`MATCHING.BLOCKED_MATERIALS` keeps materials off the board entirely. The Choose Item
 blacklist in `shop.yml` does not; put an order block in `orders.yml` if that is what you want.
+
+### Orders that fill themselves
+
+With `AUTO_MATCH` in `orders.yml`, items find an order without anybody having to look it up.
+
+| Setting | What it does |
+| :--- | :--- |
+| `AUTO_MATCH.SELL` | `/sell`, `/sellall`, `/sellhand` and the Sell Axe give an item to the order that pays most for it, if that is more than the server pays. The amount on the sell button already counts it |
+| `AUTO_MATCH.AUCTION_LISTING` | An item for the auction house is sold at once if orders pay more than the price asked for. The seller gets what the orders pay |
+| `AUTO_MATCH.NEW_ORDER` | A new order, or one whose item, amount or price changes, buys matching auction listings that cost its price or less, the cheapest first. What it saves goes back to the owner |
+
+An item has to be exactly what the order asks for, so a renamed item or one with other enchantments is left
+alone. Nobody sells to their own order. `/sell` only hands over items the server buys as well, so nothing
+leaves for one coin that would have stayed in the inventory before. A listing is always sold as a whole: a
+stack of 64 does not go to an order that wants 10. Items sold to an order count neither for the sell
+multiplier nor for `/sellhistory`, because the money comes from a player. The owner collects them in Your
+Orders like any other delivery.
+
+New servers have all three switched on. A server that is updated gets them switched off.
 
 **Category buttons come from `filter.yml`.** The item catalogue behind the browse and order-creation
 menus is built from the categories in [filter.yml](Config-filter.yml) — `Blocks`, `Tools`, `Food`,
 `Combat`, `Potions`, `Books`, `Ingredients` and `Utilities` — which is the same list the rest of the
 plugin uses for item categorisation. `CATEGORY_FILTERS` in `orders.yml` is only consulted if
-`filter.yml` produces nothing usable, and a single hardcoded `BLOCKS` category is the last resort. If
-you want to change what the category buttons show, edit `filter.yml`.
+`filter.yml` produces nothing usable. If you want to change what the category buttons show, edit
+`filter.yml`. An item in no category can still be ordered: it is in the whole list and in the search.
 
 Bedrock players with Floodgate and `BEDROCK.ENABLED` get native forms for browsing, creating, and editing orders. Amounts and prices take the same shorthand as everywhere else (`1k`, `1.5M`). When something is wrong, the form comes back with the reason and with what was typed. Java players get the chest menus. Bedrock players without Floodgate get those chests too. On that chest, quantity, price, and the item search are a sign for Java. Bedrock gets a form with a text field, or a question in chat when the server has no Floodgate. `64` and `30k` fill in the draft. Closing the form, or `cancel` in chat, leaves the draft where it was. A sign editor on Bedrock closes by itself, and after that no menu will open until they rejoin, so those prompts never use the sign. `SEARCH_SIGN`, `AMOUNT_SIGN`, and `PRICE_SIGN` are only the Java sign text.
 

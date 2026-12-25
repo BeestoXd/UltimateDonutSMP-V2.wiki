@@ -16,7 +16,7 @@ its live state is kept separately in `farming-meta-data.yml`.
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/worth.yml` |
 | **Commands** | `/worth`, `/sell`, `/sellhand`, `/sellall`, `/meta` |
-| **Player-facing text** | Edit `CONFIG.WORTH` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.WORTH` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -24,8 +24,8 @@ its live state is kept separately in `farming-meta-data.yml`.
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`DISPLAY`](#section-display) | section | 1 keys |
-| [`CONTAINER`](#section-container) | section | 4 keys |
-| [`BROWSER`](#section-browser) | section | 6 keys |
+| [`CONTAINER`](#section-container) | section | 5 keys |
+| [`BROWSER`](#section-browser) | section | 9 keys |
 | [`META`](#section-meta) | section | 6 keys |
 | [`PRICES`](#section-prices) | section | 9 keys |
 | [`UNSELLABLE-ITEMS`](#section-unsellable-items) | list | 2 entries |
@@ -63,6 +63,7 @@ DISPLAY:
 | :--- | :--- | :--- | :--- | :--- |
 | `CONTAINER.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `CONTAINER` section on or off. |
 | `CONTAINER.INCLUDE-CONTAINER-BASE-PRICE` | `boolean` | `true`, `false` | `true` | On/off for include container base price. |
+| `CONTAINER.RETURN-EMPTY-CONTAINER` | `boolean` | `true`, `false` | `true` | Gives a shulker box or bundle back empty after what was in it is sold. With false it is sold as well, unless something is left in it that nobody buys. |
 | `CONTAINER.ALLOW-NESTED-CONTAINERS` | `boolean` | `true`, `false` | `false` | On/off for allow nested containers. |
 | `CONTAINER.MAX-CONTAINER-DEPTH` | `integer` | Any integer | `1` | Max container depth. |
 
@@ -76,6 +77,9 @@ CONTAINER:
   ENABLED: true
   # Determines whether Include Container Base Price is enabled or disabled. Available options: true, false
   INCLUDE-CONTAINER-BASE-PRICE: true
+  # Gives a shulker box or bundle back empty after what was in it is sold. With false it is sold as
+  # well, unless something is left in it that nobody buys. Available options: true, false
+  RETURN-EMPTY-CONTAINER: true
   # Determines whether Allow Nested Containers is enabled or disabled. Available options: true, false
   ALLOW-NESTED-CONTAINERS: false
   # The numerical value for Max Container Depth. Available options: Any valid integer
@@ -95,8 +99,22 @@ CONTAINER:
 | `BROWSER.TITLE` | `string` | Any text | `&8What Items Are Worth` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `BROWSER.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `BROWSER.ITEMS-PER-PAGE` | `integer` | Any integer | `45` | Items per page. |
-| `BROWSER.DEFAULT-SORT` | `string` | Any text | `CATEGORY` | Default sort. |
+| `BROWSER.DEFAULT-SORT` | `string` | Any text | `PRICE_HIGH_TO_LOW` | How the list is sorted when it opens TYPES : -&gt; CATEGORY , PRICE_HIGH_TO_LOW , PRICE_LOW_TO_HIGH , NAME_A_TO_Z |
+| `BROWSER.SORTS` | `list` | A list of values | _list of 3 items_ | What the sort button goes through. DEFAULT-SORT is always one of them |
+| `BROWSER.SHORT-ENTRIES` | `boolean` | `true`, `false` | `true` | true shows an item with its normal name and SHORT-LORE below it. false uses NAME and LORE |
 | `BROWSER.CATEGORY-SORT` | `list` | A list of values | _list of 9 items_ | The category sort list. |
+
+<details>
+<summary>Default contents of <code>BROWSER.SORTS</code> (3 items)</summary>
+
+```yaml
+SORTS:
+  - 'PRICE_HIGH_TO_LOW'
+  - 'PRICE_LOW_TO_HIGH'
+  - 'NAME_A_TO_Z'
+```
+
+</details>
 
 <details>
 <summary>Default contents of <code>BROWSER.CATEGORY-SORT</code> (9 items)</summary>
@@ -116,6 +134,22 @@ CATEGORY-SORT:
 
 </details>
 
+### `BROWSER.CONTROLS`
+
+Where the buttons are in the bottom row, from 0 on the left to 8 on the right. -1 leaves one out. FILTER goes through the categories of filter.yml. Their texts are in PRICE-LIST-MENU in menus.yml
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `BROWSER.CONTROLS.PREVIOUS` | `integer` | Any integer | `0` | Previous. |
+| `BROWSER.CONTROLS.SORT` | `integer` | Any integer | `3` | Sort. |
+| `BROWSER.CONTROLS.RELOAD` | `integer` | Any integer | `4` | Reload. |
+| `BROWSER.CONTROLS.FILTER` | `integer` | Any integer | `5` | Filter. |
+| `BROWSER.CONTROLS.NEXT` | `integer` | Any integer | `8` | Next. |
+| `BROWSER.CONTROLS.INFO` | `integer` | Any integer | `-1` | Info. |
+| `BROWSER.CONTROLS.CLOSE` | `integer` | Any integer | `-1` | Close. |
+
 ### `BROWSER.ITEM`
 
 #### Options
@@ -124,6 +158,7 @@ CATEGORY-SORT:
 | :--- | :--- | :--- | :--- | :--- |
 | `BROWSER.ITEM.NAME` | `string` | Any text | `&b{item}` | Display name shown to players. |
 | `BROWSER.ITEM.LORE` | `list` | A list of values | _list of 5 items_ | Tooltip lines under the item name. |
+| `BROWSER.ITEM.SHORT-LORE` | `string` | Any text | `&#00FC00$ &f{unit_price_short}` | {unit_price_short} is the price without a $, like 1.5K. The placeholders of LORE work too |
 
 <details>
 <summary>Default contents of <code>BROWSER.ITEM.LORE</code> (5 items)</summary>
@@ -149,8 +184,26 @@ BROWSER:
   SIZE: 54
   # The numerical value for Items Per Page. Available options: Any valid integer
   ITEMS-PER-PAGE: 45
-  # The text or value for Default Sort. Available options: Any valid string text
-  DEFAULT-SORT: CATEGORY
+  # How the list is sorted when it opens
+  # TYPES : -> CATEGORY , PRICE_HIGH_TO_LOW , PRICE_LOW_TO_HIGH , NAME_A_TO_Z
+  DEFAULT-SORT: PRICE_HIGH_TO_LOW
+  # What the sort button goes through. DEFAULT-SORT is always one of them
+  SORTS:
+  - PRICE_HIGH_TO_LOW
+  - PRICE_LOW_TO_HIGH
+  - NAME_A_TO_Z
+  # Where the buttons are in the bottom row, from 0 on the left to 8 on the right. -1 leaves one out.
+  # FILTER goes through the categories of filter.yml. Their texts are in PRICE-LIST-MENU in menus.yml
+  CONTROLS:
+    PREVIOUS: 0
+    SORT: 3
+    RELOAD: 4
+    FILTER: 5
+    NEXT: 8
+    INFO: -1
+    CLOSE: -1
+  # true shows an item with its normal name and SHORT-LORE below it. false uses NAME and LORE
+  SHORT-ENTRIES: true
   # Configuration section for Category Sort.
   CATEGORY-SORT:
   - CROPS
@@ -173,6 +226,7 @@ BROWSER:
     - '&7Stack x{stack_size}: {stack_price_compact}'
     - ''
     - '&eClick to send the unit price in chat'
+# ... section continues, see the file on disk for the full block
 ```
 
 </details>

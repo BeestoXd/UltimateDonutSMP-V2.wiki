@@ -7,16 +7,15 @@ Because the text is localized, translating these is usually better done under
 Whether a player actually sees another player's death message is a per-player choice —
 the `deathmessages` player setting can limit them to friends only, or turn them off.
 
-Direct player-versus-player kills always format as `&c☠ <victim> was slain by <killer>`
-in chat. The message keys defined here and in `languages/<locale>.yml` `DEATH_MESSAGES`
-apply to environmental and mob deaths, with the `.PVP` sub-keys used when a non-player
-damager or hostile projectile knocked or pushed the player into a hazard.
+`ENTITY-ATTACK` is the line for a player who was killed by another player or by a mob. A `BY-PLAYER`
+text is used when a mob or its projectile knocked or pushed the player into a hazard. All of them are
+in `languages/<locale>.yml` under `DEATH_MESSAGES` as well.
 
 
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/death-messages.yml` |
-| **Player-facing text** | Edit `DEATH_MESSAGES` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `DEATH_MESSAGES` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file

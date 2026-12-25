@@ -18,7 +18,7 @@ UltimateDonutSMP2 - Player Item Orders Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/orders.yml` |
 | **Commands** | `/orders` |
-| **Player-facing text** | Edit `CONFIG.ORDERS` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.ORDERS` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -26,8 +26,9 @@ UltimateDonutSMP2 - Player Item Orders Configuration
 | Section | Type | Contents |
 | :--- | :--- | :--- |
 | [`SETTINGS`](#section-settings) | section | 8 keys |
-| [`PRICING`](#section-pricing) | section | 4 keys |
+| [`PRICING`](#section-pricing) | section | 5 keys |
 | [`DELIVERY`](#section-delivery) | section | 3 keys |
+| [`AUTO_MATCH`](#section-auto_match) | section | 3 keys |
 | [`MATCHING`](#section-matching) | section | 1 keys |
 | [`CATEGORY_FILTERS`](#section-category_filters) | section | 9 keys |
 | [`GUI`](#section-gui) | section | 9 keys |
@@ -51,7 +52,7 @@ General Order system settings
 | :--- | :--- | :--- | :--- | :--- |
 | `SETTINGS.ENABLED` | `boolean` | `true`, `false` | `true` | Enable or disable the Orders system globally (true / false) |
 | `SETTINGS.ORDER_DURATION_HOURS` | `integer` | Any integer | `168` | Duration in hours before an active order expires automatically |
-| `SETTINGS.MAX_ACTIVE_ORDERS_DEFAULT` | `integer` | Any integer | `5` | Default maximum active orders a player can create simultaneously |
+| `SETTINGS.MAX_ACTIVE_ORDERS_DEFAULT` | `integer` | Any integer | `18` | Default maximum active orders a player can create simultaneously |
 | `SETTINGS.MAX_QUANTITY_PER_ORDER` | `integer` | Any integer | `2304` | Maximum quantity of items requested per single order listing |
 | `SETTINGS.CLICK_COOLDOWN_MS` | `integer` | Any integer | `750` | Anti-spam click cooldown between menu interactions (in milliseconds) |
 | `SETTINGS.EXPIRE_CHECK_SECONDS` | `integer` | Any integer | `30` | Interval in seconds to check for expired orders |
@@ -65,8 +66,8 @@ Maximum active order limits granted by permission node
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SETTINGS.MAX_ACTIVE_ORDERS_BY_PERMISSION.ultimatedonutsmp2.orders.limit.10` | `integer` | Any integer | `10` | Ultimatedonutsmp2.orders.limit.10. |
-| `SETTINGS.MAX_ACTIVE_ORDERS_BY_PERMISSION.ultimatedonutsmp2.orders.limit.15` | `integer` | Any integer | `15` | Ultimatedonutsmp2.orders.limit.15. |
+| `SETTINGS.MAX_ACTIVE_ORDERS_BY_PERMISSION.ultimatedonutsmp2.orders.limit.45` | `integer` | Any integer | `45` | Ultimatedonutsmp2.orders.limit.45. |
+| `SETTINGS.MAX_ACTIVE_ORDERS_BY_PERMISSION.ultimatedonutsmp2.orders.limit.90` | `integer` | Any integer | `90` | Ultimatedonutsmp2.orders.limit.90. |
 
 <details>
 <summary>Default <code>SETTINGS</code> block as shipped</summary>
@@ -79,11 +80,11 @@ SETTINGS:
   # Duration in hours before an active order expires automatically
   ORDER_DURATION_HOURS: 168
   # Default maximum active orders a player can create simultaneously
-  MAX_ACTIVE_ORDERS_DEFAULT: 5
+  MAX_ACTIVE_ORDERS_DEFAULT: 18
   # Maximum active order limits granted by permission node
   MAX_ACTIVE_ORDERS_BY_PERMISSION:
-    ultimatedonutsmp2.orders.limit.10: 10
-    ultimatedonutsmp2.orders.limit.15: 15
+    ultimatedonutsmp2.orders.limit.45: 45
+    ultimatedonutsmp2.orders.limit.90: 90
   # Maximum quantity of items requested per single order listing
   MAX_QUANTITY_PER_ORDER: 2304
   # Anti-spam click cooldown between menu interactions (in milliseconds)
@@ -106,10 +107,11 @@ Pricing, budget, and fee limits
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PRICING.MIN_PRICE_EACH` | `integer` | Any integer | `10` | Minimum price per individual item offered in an order |
+| `PRICING.MIN_PRICE_EACH` | `integer` | Any integer | `1` | Minimum price per individual item offered in an order |
 | `PRICING.MAX_PRICE_EACH` | `integer` | Any integer | `1000000` | Maximum price per individual item offered in an order |
 | `PRICING.MAX_TOTAL_BUDGET` | `integer` | Any integer | `250000000` | Maximum total money budget allowed for a single order listing |
 | `PRICING.ORDER_CREATION_FEE` | `integer` | Any integer | `0` | Flat creation fee charged when listing a new item order |
+| `PRICING.TAX_PERCENT` | `decimal` | Any decimal number | `2.0` | What the owner pays on top of an order, in percent. Nobody gets it. The part for items that never arrive comes back with the rest of the money. 0 switches it off |
 
 <details>
 <summary>Default <code>PRICING</code> block as shipped</summary>
@@ -118,13 +120,16 @@ Pricing, budget, and fee limits
 # Pricing, budget, and fee limits
 PRICING:
   # Minimum price per individual item offered in an order
-  MIN_PRICE_EACH: 10
+  MIN_PRICE_EACH: 1
   # Maximum price per individual item offered in an order
   MAX_PRICE_EACH: 1000000
   # Maximum total money budget allowed for a single order listing
   MAX_TOTAL_BUDGET: 250000000
   # Flat creation fee charged when listing a new item order
   ORDER_CREATION_FEE: 0
+  # What the owner pays on top of an order, in percent. Nobody gets it. The part for items that
+  # never arrive comes back with the rest of the money. 0 switches it off
+  TAX_PERCENT: 2.0
 ```
 
 </details>
@@ -155,6 +160,41 @@ DELIVERY:
   MODE: DEPOSIT_GUI
   # Maximum item quantity delivered per single transaction
   MAX_DELIVER_PER_TRANSACTION: 2304
+```
+
+</details>
+
+---
+
+## Section: `AUTO_MATCH`
+
+Orders that find their items by themselves. An item has to be exactly what the order asks for, so renamed items and extra enchantments are left out
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `AUTO_MATCH.SELL` | `boolean` | `true`, `false` | `true` | /sell, /sellall, /sellhand and the Sell Axe give an item to the order that pays most for it, if that is more than the server pays. Orders of the player who sells are skipped, and what no order takes is sold to the server |
+| `AUTO_MATCH.AUCTION_LISTING` | `boolean` | `true`, `false` | `true` | An item for the auction house goes straight to an order that pays more than the price asked for, and the seller gets what the order pays |
+| `AUTO_MATCH.NEW_ORDER` | `boolean` | `true`, `false` | `true` | A new or changed order buys matching listings from the auction house that cost its price or less, the cheapest first. The owner gets the difference back |
+
+<details>
+<summary>Default <code>AUTO_MATCH</code> block as shipped</summary>
+
+```yaml
+# Orders that find their items by themselves. An item has to be exactly what the order asks for, so
+# renamed items and extra enchantments are left out
+AUTO_MATCH:
+  # /sell, /sellall, /sellhand and the Sell Axe give an item to the order that pays most for it, if that
+  # is more than the server pays. Orders of the player who sells are skipped, and what no order takes is
+  # sold to the server
+  SELL: true
+  # An item for the auction house goes straight to an order that pays more than the price asked for, and
+  # the seller gets what the order pays
+  AUCTION_LISTING: true
+  # A new or changed order buys matching listings from the auction house that cost its price or less,
+  # the cheapest first. The owner gets the difference back
+  NEW_ORDER: true
 ```
 
 </details>
@@ -423,6 +463,7 @@ Each entry under `GUI` is keyed by a name you choose, and every entry accepts th
 | `ITEMS_PER_PAGE` | `integer` | Any integer | Optional (4/9) | Items per page. |
 | `DONUT_PLUS_SLOTS` | `integer` | Any integer | Optional (1/9) | Donut plus slots. |
 | `PLUS_PAGE_SLOTS` | `integer` | Any integer | Optional (1/9) | Page 2 fills all five content rows with Donut++ locks (Design/Orders/Your Orders/Next Page). |
+| `SHORT_ENTRIES` | `boolean` | `true`, `false` | Optional (1/9) | true shows the item with its normal name, the price each and how much was delivered. false adds when the order expires and names the enchantments one by one |
 | `VISIBLE_SLOTS` | `integer` | Any integer | Optional (1/9) | Visible slots. |
 
 #### `GUI.<entry>.BUTTONS`
@@ -448,6 +489,9 @@ GUI:
     TITLE: 'Orders (Page {page})'
     SIZE: 54
     ITEMS_PER_PAGE: 45
+    # true shows the item with its normal name, the price each and how much was delivered. false adds
+    # when the order expires and names the enchantments one by one
+    SHORT_ENTRIES: true
     BUTTONS:
       PREV:
         SLOT: 45
@@ -463,7 +507,7 @@ GUI:
         MATERIAL: BOOK
       SEARCH:
         SLOT: 50
-        MATERIAL: OAK_SIGN
+        MATERIAL: SPYGLASS
       MY_ORDERS:
         SLOT: 51
         MATERIAL: CHEST
@@ -487,9 +531,6 @@ GUI:
   NEW_ORDER:
     TITLE: '&8Orders -> New Order'
     SIZE: 27
-  SELECT_ITEM:
-    TITLE: '&8Orders -> Select Item'
-    SIZE: 54
 # ... section continues, see the file on disk for the full block
 ```
 

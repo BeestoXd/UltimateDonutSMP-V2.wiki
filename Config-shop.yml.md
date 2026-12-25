@@ -24,7 +24,7 @@ UltimateDonutSMP V2 Shop Configuration
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/shop.yml` |
 | **Commands** | `/shop`, `/shardshop`, `/sell` |
-| **Player-facing text** | Edit `CONFIG.SHOP` in `languages/<locale>.yml` — not this file |
+| **Player-facing text** | `CONFIG.SHOP` in `languages/<locale>.yml`. A text you change in this file wins over it |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
 ## Sections in this file
@@ -95,7 +95,7 @@ LORE:
 
 ```yaml
 LORE:
-  - '&fClick to view'
+  - '&fHave a look'
 ```
 
 </details>
@@ -111,7 +111,7 @@ Each entry under `SHARD-STORE` is keyed by a name you choose, and every entry ac
 | `PICKAXE-SILK` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `0` |
 | `PICKAXE-FORTUNE` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `1` |
 | `AXE-TREECHOP` | `&#A303F9Shard Axe` | `NETHERITE_AXE` | `2` |
-| `AXE-SELL` | `&#A303F9Shard Sell Axe` | `NETHERITE_AXE` | `3` |
+| `AXE-SELL` | `&#A303F9Shard Selling Axe` | `NETHERITE_AXE` | `3` |
 | `SHOVEL-SILK` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `4` |
 | `SHOVEL-FORTUNE` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `5` |
 | `POTION-HASTE` | `&#A303F9Shard Potion of Haste` | `POTION` | `6` |
@@ -179,7 +179,7 @@ SHARD-STORE:
       HEAD-TEXTURE: ""
       NAME: "&fRanks"
       LORE:
-        - "&fClick to view"
+        - "&fHave a look"
 
   PICKAXE-SILK:
     CURRENCY: SHARD
@@ -199,7 +199,7 @@ SHARD-STORE:
       - "&7Efficiency V"
       - "&7Unbreaking III"
       - "&7Mending"
-      - "&cSelf Destruct: 24h"
+      - "&cLasts 24h"
       - "&#A303F91.5K Shards"
     COMMAND: ""
     AMETHYST-TOOL: DRILL
@@ -298,8 +298,8 @@ Quick Buy configuration (/shop overhaul)
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `false` | Master toggle for Quick Buy system (false =&gt; /shop opens the category menu) |
-| `QUICK-BUY.ACTIONBAR-TEXT` | `string` | Any text | `&fYou bought {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
+| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `true` | /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does |
+| `QUICK-BUY.ACTIONBAR-TEXT` | `string` | Any text | `&fYours: {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
 | `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED. |
 | `QUICK-BUY.TITLE` | `string` | Any text | `&8Quick Buy` | Main GUI title and inventory size |
 | `QUICK-BUY.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
@@ -383,7 +383,7 @@ Configuration for empty grid slots (slots 0-44)
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `QUICK-BUY.EMPTY-SLOT.MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
-| `QUICK-BUY.EMPTY-SLOT.NAME` | `string` | Any text | `&fEmpty` | Display name shown to players. |
+| `QUICK-BUY.EMPTY-SLOT.NAME` | `string` | Any text | `&fFree Slot` | Display name shown to players. |
 | `QUICK-BUY.EMPTY-SLOT.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
 
 <details>
@@ -391,8 +391,8 @@ Configuration for empty grid slots (slots 0-44)
 
 ```yaml
 LORE:
-  - '&o&7Click to choose'
-  - '&o&7an item to buy'
+  - '&o&7Pick what you'
+  - '&o&7buy most often'
 ```
 
 </details>
@@ -406,9 +406,9 @@ Item display and pricing lore formats for pinned quick buy items
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `QUICK-BUY.ITEM.PRICE-FORMAT` | `string` | Any text | `&a$ &f{price}` | Lore for the pinned item. `{price}` is the cost of the whole pin, unit price times the amount. |
-| `QUICK-BUY.ITEM.OUT-OF-STOCK` | `string` | Any text | `&cOut of stock` | Out of stock. |
-| `QUICK-BUY.ITEM.EDIT-REMOVE-LORE` | `string` | Any text | `&o&7Click to remove` | Edit remove lore. |
-| `QUICK-BUY.ITEM.EDIT-RESTORE-LORE` | `string` | Any text | `&o&7Click to add back` | Edit restore lore. |
+| `QUICK-BUY.ITEM.OUT-OF-STOCK` | `string` | Any text | `&cSold out` | Out of stock. |
+| `QUICK-BUY.ITEM.EDIT-REMOVE-LORE` | `string` | Any text | `&o&7Take it off` | Edit remove lore. |
+| `QUICK-BUY.ITEM.EDIT-RESTORE-LORE` | `string` | Any text | `&o&7Put it back` | Edit restore lore. |
 
 ### `QUICK-BUY.BUTTONS`
 
@@ -426,7 +426,7 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 | `REFRESH` | `&fQuick Buy` | `ENDER_CHEST` | `48` |
 | `AUCTION` | `&fAuction` | `ANVIL` | `49` |
 | `SEARCH` | `&fSearch` | `OAK_SIGN` | `50` |
-| `YOUR-ITEMS` | `&fYour Items` | `CHEST` | `51` |
+| `YOUR-ITEMS` | `&fMy Listings` | `CHEST` | `51` |
 | `EDIT` | `&fEdit` | `STICK` | `53` |
 
 | Key | Type | Accepted values | Required? | What it does |
@@ -438,6 +438,16 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 | `ACTIVE-QUERY-LORE` | `list` | A list of values | Optional (1/6) | The active query lore list. |
 | `LORE-EDITING` | `string` | Any text | Optional (1/6) | Lore editing. |
 | `LORE-NORMAL` | `string` | Any text | Optional (1/6) | Lore normal. |
+| `OPTIONS` | `section` | — | Optional (1/6) | The names of the options below the lore |
+
+##### `QUICK-BUY.BUTTONS.<entry>.OPTIONS`
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CHEAPEST` | `string` | Any text | Required | Cheapest. |
+| `DEFAULT` | `string` | Any text | Required | Default. |
+| `MOST_EXPENSIVE` | `string` | Any text | Required | Most expensive. |
+| `NAME` | `string` | Any text | Required | Display name shown to players. |
 
 <details>
 <summary>Default <code>QUICK-BUY</code> block as shipped</summary>
@@ -445,12 +455,12 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 ```yaml
 # Quick Buy configuration (/shop overhaul)
 QUICK-BUY:
-  # Master toggle for Quick Buy system (false => /shop opens the category menu)
-  ENABLED: false
+  # /shop opens Quick Buy. false opens the category menu instead, and /shop legacy always does
+  ENABLED: true
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
-  ACTIONBAR-TEXT: "&fYou bought {amount} {item} for &a$ &f{price}"
+  ACTIONBAR-TEXT: "&fYours: {amount} {item} for &a$ &f{price}"
 
   # Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.PURCHASED.
   PURCHASE-SOUND: "minecraft:entity.experience_orb.pickup|1.0|1.0"
@@ -516,13 +526,13 @@ QUICK-BUY:
 
 ## Section: `YOUR-ITEMS`
 
-Auction -> Your Items menu configuration Page 1 (free rank): 18 List slots + 27 Donut+ locks. Page 2: 45 Donut++ locks (all five content rows), Previous page on the left. Visual slots follow rank, not listing limit.
+Auction -> My Listings menu configuration Page 1 (free rank): 18 List slots + 27 Donut+ locks. Page 2: 45 Donut++ locks (all five content rows), Previous page on the left. Visual slots follow rank, not listing limit.
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `YOUR-ITEMS.TITLE` | `string` | Any text | `Auction -&gt; Your Items` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `YOUR-ITEMS.TITLE` | `string` | Any text | `Auction -&gt; My Listings` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `YOUR-ITEMS.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `YOUR-ITEMS.UNLOCKED-SLOTS` | `integer` | Any integer | `18` | Unlocked slots. |
 | `YOUR-ITEMS.DONUT-PLUS-SLOTS` | `integer` | Any integer | `45` | Donut plus slots. |
@@ -544,7 +554,7 @@ Auction -> Your Items menu configuration Page 1 (free rank): 18 List slots + 27 
 
 ```yaml
 LORE:
-  - '&o&7Click to sell an item'
+  - '&o&7Put an item up for sale'
 ```
 
 </details>
@@ -564,7 +574,7 @@ LORE:
 
 ```yaml
 LORE:
-  - '&o&7Click to sell an item'
+  - '&o&7Put an item up for sale'
 ```
 
 </details>
@@ -584,7 +594,7 @@ LORE:
 
 ```yaml
 LORE:
-  - '&fBuy Donut&b+&f for more auction slots'
+  - '&fMore slots come with Donut&b+'
 ```
 
 </details>
@@ -604,7 +614,7 @@ LORE:
 
 ```yaml
 LORE:
-  - '&fBuy Donut&b++&f for even more auction slots'
+  - '&fEven more slots come with Donut&b++'
 ```
 
 </details>
@@ -617,7 +627,7 @@ LORE:
 | :--- | :--- | :--- | :--- | :--- |
 | `YOUR-ITEMS.ACTIVE-ITEM.PRICE-FORMAT` | `string` | Any text | `&7Price: &a${price}` | Price format. |
 | `YOUR-ITEMS.ACTIVE-ITEM.EXPIRES-FORMAT` | `string` | Any text | `&7Expires in: &e{time}` | Expires format. |
-| `YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE` | `string` | Any text | `&cClick to cancel listing` | Cancel lore. |
+| `YOUR-ITEMS.ACTIVE-ITEM.CANCEL-LORE` | `string` | Any text | `&cTake it off the market` | Cancel lore. |
 
 ### `YOUR-ITEMS.BUTTONS`
 
@@ -633,7 +643,7 @@ Each entry under `YOUR-ITEMS.BUTTONS` is keyed by a name you choose, and every e
 | `FILTER` | `&fFilter` | `HOPPER` | `47` |
 | `QUICK-BUY` | `&fQuick Buy` | `ENDER_CHEST` | `48` |
 | `AUCTION` | `&fAuction` | `ANVIL` | `49` |
-| `SEARCH` | `&fSearch` | `OAK_SIGN` | `50` |
+| `SEARCH` | `&fSearch` | `SPYGLASS` | `50` |
 | `TRANSACTIONS` | `&fTransactions` | `WRITABLE_BOOK` | `51` |
 | `NEXT` | `&fNext page` | `ARROW` | `53` |
 
@@ -644,16 +654,26 @@ Each entry under `YOUR-ITEMS.BUTTONS` is keyed by a name you choose, and every e
 | `NAME` | `string` | Any text | Required | Display name shown to players. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
 | `ACTIVE-QUERY-LORE` | `list` | A list of values | Optional (1/7) | The active query lore list. |
+| `OPTIONS` | `section` | — | Optional (1/7) | The names of the options below the lore |
+
+##### `YOUR-ITEMS.BUTTONS.<entry>.OPTIONS`
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `DEFAULT` | `string` | Any text | Required | Default. |
+| `HIGHEST_PRICE` | `string` | Any text | Required | Highest price. |
+| `LOWEST_PRICE` | `string` | Any text | Required | Lowest price. |
+| `RECENTLY_LISTED` | `string` | Any text | Required | Recently listed. |
 
 <details>
 <summary>Default <code>YOUR-ITEMS</code> block as shipped</summary>
 
 ```yaml
-# Auction -> Your Items menu configuration
+# Auction -> My Listings menu configuration
 # Page 1 (free rank): 18 List slots + 27 Donut+ locks. Page 2: 45 Donut++ locks
 # (all five content rows), Previous page on the left. Visual slots follow rank, not listing limit.
 YOUR-ITEMS:
-  TITLE: 'Auction -> Your Items'
+  TITLE: 'Auction -> My Listings'
   SIZE: 54
   UNLOCKED-SLOTS: 18
   DONUT-PLUS-SLOTS: 45
@@ -663,40 +683,40 @@ YOUR-ITEMS:
     MATERIAL: GRAY_STAINED_GLASS_PANE
     NAME: '&fList'
     LORE:
-    - '&o&7Click to sell an item'
+    - '&o&7Put an item up for sale'
   EMPTY-SLOT:
     MATERIAL: GRAY_STAINED_GLASS_PANE
     NAME: '&fList'
     LORE:
-    - '&o&7Click to sell an item'
+    - '&o&7Put an item up for sale'
   LOCKED-SLOT:
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cLocked'
     LORE:
-    - '&fBuy Donut&b+&f for more auction slots'
+    - '&fMore slots come with Donut&b+'
   LOCKED-PLUS-SLOT:
     MATERIAL: RED_STAINED_GLASS_PANE
     NAME: '&cLocked'
     LORE:
-    - '&fBuy Donut&b++&f for even more auction slots'
+    - '&fEven more slots come with Donut&b++'
   ACTIVE-ITEM:
     PRICE-FORMAT: '&7Price: &a${price}'
     EXPIRES-FORMAT: '&7Expires in: &e{time}'
-    CANCEL-LORE: '&cClick to cancel listing'
+    CANCEL-LORE: '&cTake it off the market'
   BUTTONS:
     PREV:
       SLOT: 45
       MATERIAL: ARROW
       NAME: '&fPrevious page'
       LORE:
-      - '&o&7Click to view previous page'
+      - '&o&7One page back'
     FILTER:
       SLOT: 47
       MATERIAL: HOPPER
       NAME: '&fFilter'
       LORE:
-      - '&o&7Click to change'
-    QUICK-BUY:
+      - '&o&7Next option'
+      # The names of the options below the lore
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -706,13 +726,13 @@ YOUR-ITEMS:
 
 ## Section: `INSERT-ITEM`
 
-Click to sell an item (5-slot hopper menu) configuration
+Put an item up for sale (5-slot hopper menu) configuration
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `INSERT-ITEM.TITLE` | `string` | Any text | `Click to sell an item` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `INSERT-ITEM.TITLE` | `string` | Any text | `Put an item up for sale` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `INSERT-ITEM.ESTIMATED-PRICE-FORMAT` | `string` | Any text | `&a$ &f{price}` | Estimated price format. |
 
 ### `INSERT-ITEM.DECLINE-BUTTON`
@@ -752,7 +772,7 @@ LORE:
 
 ```yaml
 LORE:
-  - '&o&7Click to confirm'
+  - '&o&7Yes, go ahead'
 ```
 
 </details>
@@ -761,9 +781,9 @@ LORE:
 <summary>Default <code>INSERT-ITEM</code> block as shipped</summary>
 
 ```yaml
-# Click to sell an item (5-slot hopper menu) configuration
+# Put an item up for sale (5-slot hopper menu) configuration
 INSERT-ITEM:
-  TITLE: 'Click to sell an item'
+  TITLE: 'Put an item up for sale'
   DECLINE-BUTTON:
     SLOT: 0
     MATERIAL: RED_STAINED_GLASS_PANE
@@ -775,7 +795,7 @@ INSERT-ITEM:
     MATERIAL: LIME_STAINED_GLASS_PANE
     NAME: '&fConfirm'
     LORE:
-    - '&o&7Click to confirm'
+    - '&o&7Yes, go ahead'
   ESTIMATED-PRICE-FORMAT: '&a$ &f{price}'
 ```
 
@@ -843,8 +863,9 @@ LORE:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `CONFIRM-LISTING.PREVIEW-ITEM.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
-| `CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-1` | `string` | Any text | `&fYou're going to sell` | Notice line 1. |
-| `CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-2` | `string` | Any text | `&fthis item for &#00FC00$ &#00FC00{price}` | Notice line 2. |
+| `CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-1` | `string` | Any text | `&fPlayers can buy this` | Notice line 1. |
+| `CONFIRM-LISTING.PREVIEW-ITEM.NOTICE-LINE-2` | `string` | Any text | `&ffrom you for &#00FC00$ &#00FC00{price}` | Notice line 2. |
+| `CONFIRM-LISTING.PREVIEW-ITEM.PAYOUT-LINE` | `string` | Any text | `&7You get &#00FC00$ &#00FC00{payout}` | Only shown when TAX_PERCENT in auction-house.yml is above 0 |
 
 <details>
 <summary>Default <code>CONFIRM-LISTING</code> block as shipped</summary>
@@ -868,8 +889,10 @@ CONFIRM-LISTING:
     - '&o&7Click to sell'
   PREVIEW-ITEM:
     SLOT: 13
-    NOTICE-LINE-1: '&fYou''re going to sell'
-    NOTICE-LINE-2: '&fthis item for &#00FC00$ &#00FC00{price}'
+    NOTICE-LINE-1: '&fPlayers can buy this'
+    NOTICE-LINE-2: '&ffrom you for &#00FC00$ &#00FC00{price}'
+    # Only shown when TAX_PERCENT in auction-house.yml is above 0
+    PAYOUT-LINE: '&7You get &#00FC00$ &#00FC00{payout}'
 ```
 
 </details>
@@ -884,7 +907,7 @@ Transactions log (54-slot chest menu) configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `TRANSACTIONS.TITLE` | `string` | Any text | `Transactions` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `TRANSACTIONS.TITLE` | `string` | Any text | `Transactions (Page {page})` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `TRANSACTIONS.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
 ### `TRANSACTIONS.END-OF-LIST`
@@ -940,7 +963,7 @@ Each entry under `TRANSACTIONS.BUTTONS` is keyed by a name you choose, and every
 ```yaml
 # Transactions log (54-slot chest menu) configuration
 TRANSACTIONS:
-  TITLE: 'Transactions'
+  TITLE: 'Transactions (Page {page})'
   SIZE: 54
   END-OF-LIST:
     MATERIAL: PAPER
@@ -959,13 +982,13 @@ TRANSACTIONS:
       MATERIAL: WRITABLE_BOOK
       NAME: '&fTransactions'
       LORE:
-      - '&o&7Click to refresh'
+      - '&o&7Load the list again'
     SEARCH:
       SLOT: 50
       MATERIAL: OAK_SIGN
       NAME: '&fSearch'
       LORE:
-      - '&o&7Click to search'
+      - '&o&7Start a search'
       ACTIVE-QUERY-LORE:
       - '&7Current: &e{query}'
       - '&8Right-click to clear'
